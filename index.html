@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#c9f4df">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>MVP – My Virtual Pet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--mint:#c9f4df;--green:#58cc90;--green-d:#3aa571;--yellow:#ffe27a;--yellow-d:#e6b92a;--blue:#cdeaff;--blue-d:#6ab8ee;--pink:#ffd3e2;--pink-d:#ef8fb0;--red:#ff7a7a;--red-d:#d65a5a;--ink:#35505a;--soft:#6f8a93;--line:#d9ebe6;--r:22px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:'Fredoka','Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--mint) 0%,var(--blue) 55%,#fff8d6 100%);background-attachment:fixed;overflow-x:hidden}
+h1,h2,h3{margin:.2em 0}
+p{margin:.4em 0}
+button,input,select,textarea{font:inherit;color:inherit}
+.grow{flex:1}.center{text-align:center}.big{font-size:56px}.hide{display:none!important}
+small{color:var(--soft)}
+/* floaty bg */
+.floaty{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.floaty span{position:absolute;bottom:-40px;opacity:.5;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+#app{position:relative;z-index:1}
+/* buttons */
+.btn{border:0;border-radius:18px;padding:12px 18px;font-weight:600;background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-d);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-d)}
+.btn.y{background:var(--yellow);color:#6b5400;box-shadow:0 4px 0 var(--yellow-d)}
+.btn.b{background:var(--blue-d);box-shadow:0 4px 0 #4a98cc}
+.btn.p{background:var(--pink-d);box-shadow:0 4px 0 #cc6f90}
+.btn.danger{background:var(--red);box-shadow:0 4px 0 var(--red-d)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:14px;border-radius:14px;box-shadow:0 3px 0 var(--green-d)}
+.btn.y.sm{box-shadow:0 3px 0 var(--yellow-d)}.btn.danger.sm{box-shadow:0 3px 0 var(--red-d)}.btn.ghost.sm{box-shadow:0 3px 0 var(--line)}
+.btn.block{display:flex;width:100%}
+.btn[disabled],.btn.off{opacity:.5;pointer-events:none}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;margin-top:10px}
+.card{background:#fff;border-radius:var(--r);padding:14px;margin:12px 0;box-shadow:0 4px 0 rgba(0,0,0,.05),0 10px 24px rgba(80,150,170,.14)}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.chip.star{background:var(--yellow);color:#6b5400}.chip.ok{background:var(--mint);color:var(--green-d)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
+input,select,textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green)}
+textarea{min-height:110px;resize:vertical}
+.err{color:var(--red-d);min-height:1.2em;font-size:14px}
+.bar{height:16px;background:#e8f3f0;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#9be8bf);border-radius:99px;transition:width .4s}
+/* toast */
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;z-index:200;font-weight:500;transition:.4s;max-width:90vw;text-align:center}
+.toast.out{opacity:0;transform:translate(-50%,10px)}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(40,70,80,.5);display:flex;align-items:center;justify-content:center;z-index:100;padding:14px}
+.md{background:#fff;border-radius:26px;width:min(520px,100%);max-height:92dvh;overflow:auto;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:pop .25s}
+.md.wide{width:min(720px,100%)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.mh{display:flex;justify-content:space-between;align-items:center;font-size:19px}
+.x{border:0;background:var(--line);border-radius:50%;width:32px;height:32px;cursor:pointer}
+.mf{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.gridi{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.item{background:var(--mint);border-radius:18px;padding:10px;text-align:center;border:0;cursor:pointer;font-weight:600}
+.item .e{font-size:38px;display:block}
+.item img{width:48px;height:48px;object-fit:contain}
+.imgf{display:flex;gap:10px;align-items:center}
+.imgp{width:72px;height:72px;border-radius:16px;background:#eef8f5;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none;overflow:hidden}
+.imgp img{width:100%;height:100%;object-fit:contain}
+.imgf input[type=file]{padding:6px;font-size:13px}
+/* login */
+.login{max-width:420px;margin:0 auto;padding:30px 18px;text-align:center;min-height:100dvh}
+.logo{font-size:70px;animation:logobob 2s ease-in-out infinite}
+@keyframes logobob{50%{transform:translateY(-8px)}}
+.login h1{font-size:54px;color:var(--green-d);letter-spacing:3px;text-shadow:0 3px 0 #fff}
+.sub{margin-top:-8px;color:var(--soft);font-weight:500}
+.login .card{text-align:left}
+.seg{display:flex;background:#fff;border-radius:99px;padding:4px;margin:14px 0;box-shadow:0 3px 0 rgba(0,0,0,.05)}
+.seg button{flex:1;border:0;background:none;border-radius:99px;padding:9px;font-weight:600;cursor:pointer;color:var(--soft)}
+.seg button.on{background:var(--green);color:#fff}
+.demo{background:var(--yellow);border-radius:16px;padding:8px 12px;font-size:13px;color:#6b5400}
+/* student shell */
+.sh{max-width:480px;margin:0 auto;min-height:100dvh}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));background:linear-gradient(180deg,rgba(201,244,223,.96),rgba(201,244,223,.7));backdrop-filter:blur(6px)}
+.hi{font-weight:600;font-size:14px}
+.main{padding:4px 14px 110px}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.1);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:30}
+.nav button{flex:1;border:0;background:none;font-size:11px;font-weight:600;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;border-radius:16px;cursor:pointer}
+.nav button b{font-size:23px;line-height:1.1}
+.nav button.on{background:var(--mint);color:var(--green-d)}
+/* scene */
+.scene{position:relative;height:350px;border-radius:30px;overflow:hidden;background:#fff4c9;border:4px solid #fff;box-shadow:0 5px 0 rgba(0,0,0,.07),0 14px 30px rgba(90,160,170,.25);margin-top:6px}
+.scene .wall{position:absolute;inset:0 0 38% 0;background:repeating-linear-gradient(90deg,#fff1b8 0 28px,#ffe9a0 28px 56px)}
+.scene .floor{position:absolute;inset:62% 0 0 0;background:repeating-linear-gradient(90deg,#f6cf9b 0 46px,#efbf86 46px 48px)}
+.scene .win{position:absolute;left:14px;top:62px;width:80px;height:92px;border-radius:40px 40px 8px 8px;background:linear-gradient(#bfe6ff,#e9f7ff);border:6px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.scene .win:before{content:"☁️";position:absolute;top:10px;left:8px;font-size:22px}
+.scene .frame{position:absolute;right:22px;top:70px;font-size:38px}
+.scene .lamp{position:absolute;left:50%;top:-6px;font-size:30px;transform:translateX(-50%) rotate(180deg);opacity:.0}
+.scene .plant{position:absolute;right:8px;bottom:104px;font-size:56px}
+.scene .rug{position:absolute;left:50%;bottom:20px;width:80%;height:78px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(#d7f7e6 0 52%,#9fe3bf 53% 100%)}
+.bubble{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#fff;border-radius:20px;padding:8px 14px;box-shadow:0 4px 0 rgba(0,0,0,.07);font-weight:600;font-size:14px;max-width:86%;text-align:center;z-index:3}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
+.pet{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);cursor:pointer;text-align:center;z-index:2;animation:bob 2.4s ease-in-out infinite;line-height:1}
+.pet.sleep{animation:breathe 3.4s ease-in-out infinite}
+.pet.wig{animation:wig .5s}
+.pet.duoL{left:30%;animation-delay:.2s}.pet.duoR{left:70%}
+.pimg{width:200px;height:200px;object-fit:contain;display:block}
+.pimg.sm{width:84px;height:84px}
+.pemo{display:inline-block;position:relative}
+.pemo .zz{position:absolute;right:-10px;top:-12px;font-size:.3em;font-style:normal;animation:bob 1.5s infinite}
+.sleepy{filter:saturate(.6) brightness(.93)}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-7px)}}
+@keyframes breathe{50%{transform:translateX(-50%) scale(1.04)}}
+@keyframes wig{20%{transform:translateX(-50%) rotate(-8deg) scale(1.06)}60%{transform:translateX(-50%) rotate(8deg) scale(1.06)}}
+.logo{display:inline-block}
+.fx span{position:absolute;font-size:24px;animation:up 1.2s ease-out forwards;z-index:4}
+@keyframes up{to{transform:translateY(-120px) scale(1.4);opacity:0}}
+.conf{position:fixed;top:-30px;font-size:26px;z-index:300;animation:fall 2.6s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.pendc{display:flex;align-items:center;justify-content:space-between;background:var(--yellow);color:#6b5400}
+.row{display:flex;gap:8px;align-items:center}
+.row .btn{flex:1}
+.petrow{display:flex;gap:12px;align-items:center}
+.petrow .pimg{width:84px;height:84px}
+.petrow .pemo{width:84px;text-align:center}
+.tabs{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.tabs button{flex:1;border:0;border-radius:99px;padding:9px 14px;font-weight:600;background:#fff;color:var(--soft);cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--green);color:#fff}
+.shopg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shopg .card{margin:0;text-align:center;padding:12px 8px}
+.shopg .e{font-size:44px}.shopg img{width:56px;height:56px;object-fit:contain}
+.price{font-weight:700;color:#8a6d00}
+/* game */
+.gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.q{font-size:34px;font-weight:700;text-align:center;margin:18px 0}
+.chg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ch{font-size:22px;padding:16px 8px;background:var(--blue-d);box-shadow:0 4px 0 #4a98cc;color:#fff}
+.ch.ok{background:var(--green)!important;box-shadow:0 4px 0 var(--green-d)!important}
+.ch.bad{background:var(--red)!important;box-shadow:0 4px 0 var(--red-d)!important}
+.gstat{display:flex;justify-content:space-between;margin:8px 0;font-weight:600}
+/* certificate */
+.certov{position:fixed;inset:0;background:rgba(40,70,80,.7);z-index:150;overflow:auto;padding:12px;display:flex;justify-content:center}
+.certwrap{width:min(880px,100%);margin:auto}
+.cert{background:#fffdf3;border-radius:18px;padding:22px 20px;text-align:center;border:10px double #e6b92a;outline:6px solid var(--mint);outline-offset:-22px;position:relative}
+.cert h2{font-size:34px;letter-spacing:4px;color:var(--green-d);margin:4px 0}
+.cert .nm{font-size:36px;font-weight:700;color:#d6638c;border-bottom:3px dotted var(--yellow-d);display:inline-block;padding:0 18px;margin:6px 0}
+.cert .mvp{font-size:24px;font-weight:700;color:#b58b00;margin:6px 0}
+.cert .pimg{width:130px;height:130px;margin:6px auto}
+.cert .say{font-style:italic;background:var(--pink);border-radius:16px;padding:8px 14px;display:inline-block;margin:6px 0}
+.cert .sig{display:flex;justify-content:space-around;margin-top:14px;font-size:14px}
+.cert .sig div{min-width:130px;border-top:2px solid var(--ink);padding-top:4px}
+.certbtn{display:flex;gap:10px;justify-content:center;margin:12px 0}
+@media print{body>*:not(#certov){display:none!important}.certov{position:static;background:none;padding:0}.certbtn{display:none}@page{size:landscape;margin:8mm}body{background:#fff}}
+/* admin */
+.ad{display:flex;min-height:100dvh}
+.side{width:236px;background:#fff;padding:14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100dvh;overflow:auto;box-shadow:4px 0 20px rgba(80,150,170,.15);z-index:60;flex:none}
+.brand{font-size:26px;font-weight:700;color:var(--green-d);margin-bottom:8px}.brand small{display:block;font-size:12px;font-weight:500}
+.side button.nv{border:0;background:none;text-align:left;padding:10px 12px;border-radius:14px;font-weight:600;cursor:pointer;color:var(--ink);display:flex;gap:10px}
+.side button.nv.on{background:var(--mint);color:var(--green-d)}
+.adm{flex:1;min-width:0}
+.atop{display:none;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.8);position:sticky;top:0;z-index:40}
+.apage{padding:18px;max-width:1100px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ph h2{font-size:26px}.ph .row{flex:none}.ph .btn{flex:none}
+.scroll{overflow:auto}
+.tbl{width:100%;border-collapse:separate;border-spacing:0 6px;min-width:520px}
+.tbl th{text-align:left;font-size:13px;color:var(--soft);padding:4px 10px}
+.tbl td{background:#fff;padding:10px;vertical-align:middle}
+.tbl td:first-child{border-radius:14px 0 0 14px}.tbl td:last-child{border-radius:0 14px 14px 0}
+.tbl td .btn+.btn{margin-left:4px}
+.tbl .empty{text-align:center;color:var(--soft);border-radius:14px}
+.tbl img.th{width:40px;height:40px;object-fit:contain;vertical-align:middle;margin-right:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.stat{background:#fff;border-radius:20px;padding:14px;box-shadow:0 4px 0 rgba(0,0,0,.05)}
+.stat b{display:block;font-size:30px;color:var(--green-d)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.gal .card{margin:0}
+.thumbs{display:flex;gap:6px;margin:8px 0}
+.thumbs div{flex:1;background:#eef8f5;border-radius:12px;height:60px;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden}
+.thumbs img{width:100%;height:100%;object-fit:contain}
+.plist{max-height:300px;overflow:auto;border:2px solid var(--line);border-radius:14px;padding:6px}
+.plist label{display:flex;gap:8px;align-items:center;font-weight:500;margin:0;padding:6px;font-size:15px}
+.plist input{width:auto}
+@media(max-width:900px){
+ .side{position:fixed;left:0;top:0;transform:translateX(-105%);transition:.25s}
+ .side.open{transform:none}
+ .atop{display:flex}.apage{padding:12px}
+ .two{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="floaty" id="floaty"></div>
+<div id="app"></div>
+
+<script>
+/* ================================================================
+   MVP – My Virtual Pet
+   ▼▼ TEMPEL URL WEB APP GOOGLE APPS SCRIPT DI SINI (berakhiran /exec) ▼▼
+   Dikosongkan = MODE DEMO (data tersimpan di perangkat ini saja).
+================================================================ */
+const API_URL = "https://script.google.com/macros/s/AKfycbzBwpqJO7-l2ddVmGncPAUXI7ZWv8qYA0avPcUU3UsANPcOBt54yZnBv-RZYf0wwp-t/exec";
+
+/* ---------- util ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = (p = 'x') => p + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+const now = () => Date.now();
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const fmtT = ts => new Date(ts).toLocaleString('id-ID', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'});
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const STAGE = ['Telur/Anakan', 'Remaja', 'Dewasa'];
+const apiUrl = () => String(LS.get('mvp_api', '') || API_URL || '').trim();
+const demo = () => !apiUrl();
+const B = (cls, a, label, d = {}) => `<button type="button" class="btn ${cls}" data-a="${a}" ${Object.entries(d).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')}>${label}</button>`;
+const app = $('#app');
+const ACT = {};
+
+(function floaty() {
+  const f = $('#floaty'), em = ['💖', '🐾', '⭐', '💛', '🐾', '💙'];
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement('span');
+    s.textContent = em[i % em.length];
+    s.style.left = rnd(0, 96) + '%'; s.style.fontSize = rnd(16, 30) + 'px';
+    s.style.animationDuration = rnd(12, 26) + 's'; s.style.animationDelay = -rnd(0, 20) + 's';
+    f.appendChild(s);
+  }
+})();
+
+function toast(msg, ms = 2200) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.classList.add('out'), ms); setTimeout(() => t.remove(), ms + 400);
+}
+function closeModal() { const o = $('#ov'); if (o) o.remove(); }
+function modal(title, html, opts = {}) {
+  closeModal();
+  const o = document.createElement('div'); o.className = 'ov'; o.id = 'ov';
+  o.innerHTML = `<div class="md ${opts.cls || ''}"><div class="mh"><b>${title}</b><button type="button" class="x" data-a="closeModal">✕</button></div>
+  <form id="mf" autocomplete="off"><div class="mb">${html}</div>${opts.noFoot ? '' : `<div class="mf"><button type="button" class="btn ghost" data-a="closeModal">Batal</button><button type="submit" class="btn" id="mok">${opts.ok || 'Simpan'}</button></div>`}</form></div>`;
+  document.body.appendChild(o);
+  const f = $('#mf');
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if (!opts.onOk) return;
+    const btn = $('#mok'); if (btn) btn.disabled = true;
+    try { const r = await opts.onOk(Object.fromEntries(new FormData(f)), f); if (r !== false) closeModal(); }
+    catch (e) { toast(e.message || 'Gagal'); }
+    if (btn) btn.disabled = false;
+  });
+  return o;
+}
+function confirmBox(msg, yes) {
+  modal('Konfirmasi', `<p>${msg}</p>`, { ok: 'Ya', onOk: async () => { await yes(); } });
+}
+
+/* ================================================================
+   API  (Google Apps Script)  +  MODE DEMO
+================================================================ */
+let session = LS.get('mvp_session', null);
+
+async function api(action, params = {}) {
+  const body = { action, token: session && session.token, ...params };
+  if (demo()) return Mock.handle(body);
+  let res;
+  try {
+    res = await fetch(apiUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' });
+  } catch (e) { throw Object.assign(new Error('Tidak ada koneksi internet'), { net: true }); }
+  let j;
+  try { j = await res.json(); } catch (e) { throw Object.assign(new Error('Server tidak merespons dengan benar'), { net: true }); }
+  if (!j.ok) {
+    if (j.code === 'AUTH') { setTimeout(() => logout(true), 50); }
+    throw new Error(j.error || 'Terjadi kesalahan');
+  }
+  return j.data;
+}
+
+/* ================================================================
+   MOCK BACKEND (mode demo, localStorage)
+================================================================ */
+const Mock = (() => {
+  const KEY = 'mvp_demo_db';
+  const fail = (m, code) => { const e = new Error(m); e.code = code || ''; throw e; };
+  function seed() {
+    const wc = [['Lapar','🍖','Aku lapar! Mau makan 🍖'],['Haus','💧','Aku haus! Mau minum 💧'],['Mandi','🛁','Aku mau mandi 🛁'],['Main','🎾','Ayo main bersamaku 🎾'],['Peluk','🤗','Aku mau dipeluk 🤗']].map(w => ({ id: uid('w'), nama: w[0], emoji: w[1], pesan: w[2] }));
+    const W = n => wc.find(x => x.nama === n).id;
+    return {
+      Admins: [{ id: 'a1', username: 'admin', pass: 'admin123', nama: 'Guru Demo' }],
+      Players: [
+        { id: 'p1', nama: 'Budi', nisn: '1234567890', kelas: '4A', bintang: 20, createdAt: now(), updatedAt: now() },
+        { id: 'p2', nama: 'Sari', nisn: '0987654321', kelas: '4A', bintang: 10, createdAt: now(), updatedAt: now() },
+        { id: 'p3', nama: 'Dewi', nisn: '1122334455', kelas: '4B', bintang: 5, createdAt: now(), updatedAt: now() }],
+      Pets: [
+        { id: uid('t'), nama: 'Kucing Lucu', spesies: 'Kucing', emoji: '🐱', imgBaby: '', imgTeen: '', imgAdult: '', imgSleep: '', expTeen: 10, expAdult: 25, aktif: 1 },
+        { id: uid('t'), nama: 'Anjing Lucu', spesies: 'Anjing', emoji: '🐶', imgBaby: '', imgTeen: '', imgAdult: '', imgSleep: '', expTeen: 10, expAdult: 25, aktif: 1 }],
+      WantCats: wc,
+      Needs: [['Makanan Enak','🍖','Lapar',3,5],['Biskuit','🍪','Lapar',2,3],['Air Segar','💧','Haus',2,4],['Sabun Wangi','🧼','Mandi',3,5],['Bola Mainan','🎾','Main',4,6],['Boneka Peluk','🧸','Peluk',4,6]]
+        .map(n => ({ id: uid('n'), nama: n[0], emoji: n[1], img: '', wantCatId: W(n[2]), harga: n[3], exp: n[4], aktif: 1 })),
+      RewardCats: [['Rajin Belajar','📚',3],['Membantu Teman','🤝',2],['Disiplin','⏰',2],['Juara Kelas','🏆',5],['Menjaga Kebersihan','🧹',2]].map(r => ({ id: uid('r'), nama: r[0], emoji: r[1], bintang: r[2] })),
+      RewardLog: [], PlayerPets: [], Inventory: [], GameLog: [], SyncLog: [],
+      MiniGames: [
+        { id: uid('g'), judul: 'Perkalian Cepat', tipe: 'kali', timer: 60, bintangPerSoal: 2, kaliMin: 2, kaliMax: 10, soal: '[]', aktif: 1 },
+        { id: uid('g'), judul: 'Kuis Umum', tipe: 'custom', timer: 60, bintangPerSoal: 2, kaliMin: 2, kaliMax: 10, aktif: 1,
+          soal: JSON.stringify([{ q: 'Ibu kota Indonesia?', a: 'Jakarta', w: ['Bandung','Surabaya','Medan'] }, { q: 'Hewan yang mengeong?', a: 'Kucing', w: ['Anjing','Ayam','Ikan'] }, { q: '5 + 7 = ?', a: '12', w: [] }]) }],
+      Settings: { schoolName: 'Sekolah Ceria', teacherName: 'Guru Kelas', sleepMinutes: '3', givesBeforeSleep: '4' }
+    };
+  }
+  let db = LS.get(KEY, null) || seed();
+  const sv = () => LS.set(KEY, db);
+  sv();
+  const auth = (b, role) => {
+    const t = String(b.token || '').split(':');
+    if (t[0] !== 'demo' || (role && t[1] !== role)) fail('Sesi berakhir, silakan masuk lagi.', 'AUTH');
+    return { role: t[1], id: t[2] };
+  };
+  const upsert = (t, o) => { const i = db[t].findIndex(x => x.id === o.id); if (i >= 0) db[t][i] = o; else db[t].push(o); return o; };
+  const inv = pid => { const m = {}; db.Inventory.filter(x => x.playerId === pid && x.qty > 0).forEach(x => m[x.needId] = x.qty); return m; };
+  const PRE = { Players: 'p', Pets: 't', WantCats: 'w', Needs: 'n', RewardCats: 'r', MiniGames: 'g' };
+
+  function route(b) {
+    switch (b.action) {
+      case 'login': {
+        const u = String(b.username || '').trim().toLowerCase(), pw = String(b.password || '').trim();
+        if (b.role === 'admin') {
+          const a = db.Admins.find(x => x.username.toLowerCase() === u && x.pass === pw);
+          if (!a) fail('Username atau password salah.');
+          return { token: 'demo:admin:' + a.id, user: { id: a.id, nama: a.nama, username: a.username, role: 'admin' } };
+        }
+        const p = db.Players.find(x => x.nama.trim().toLowerCase() === u && x.nisn === pw);
+        if (!p) fail('Nama atau NISN salah. Coba lagi ya 🙂');
+        return { token: 'demo:player:' + p.id, user: { id: p.id, nama: p.nama, nisn: p.nisn, kelas: p.kelas, role: 'player' } };
+      }
+      case 'bootstrap': {
+        const t = auth(b, 'player'), p = db.Players.find(x => x.id === t.id); if (!p) fail('Akun tidak ditemukan.', 'AUTH');
+        return JSON.parse(JSON.stringify({
+          player: { id: p.id, nama: p.nama, nisn: p.nisn, kelas: p.kelas, bintang: p.bintang },
+          catalog: { pets: db.Pets.filter(x => x.aktif), needs: db.Needs.filter(x => x.aktif), wantCats: db.WantCats, games: db.MiniGames.filter(x => x.aktif), settings: db.Settings },
+          myPets: db.PlayerPets.filter(x => x.playerId === p.id), inventory: inv(p.id)
+        }));
+      }
+      case 'sync': {
+        const t = auth(b, 'player'), p = db.Players.find(x => x.id === t.id); if (!p) fail('Akun tidak ditemukan.', 'AUTH');
+        if (b.syncId && !db.SyncLog.includes(b.syncId)) {
+          p.bintang = Math.max(0, p.bintang + Math.round(Number(b.bintangDelta) || 0)); p.updatedAt = now();
+          Object.entries(b.invDelta || {}).forEach(([nid, d]) => {
+            d = Math.round(Number(d) || 0); if (!d) return;
+            const id = p.id + '_' + nid, cur = db.Inventory.find(x => x.id === id);
+            upsert('Inventory', { id, playerId: p.id, needId: nid, qty: Math.max(0, (cur ? cur.qty : 0) + d) });
+          });
+          (b.logs || []).slice(0, 50).forEach(l => {
+            if (l.kind === 'game') db.GameLog.push({ id: uid('l'), ts: l.ts || now(), playerId: p.id, playerNama: p.nama, gameId: l.gameId || '', judul: l.judul || '', benar: +l.benar || 0, bintang: +l.bintang || 0 });
+            else if (l.kind === 'beli') db.RewardLog.push({ id: uid('l'), ts: l.ts || now(), playerId: p.id, playerNama: p.nama, kategori: l.text || 'Beli item', bintang: +l.bintang || 0, catatan: '', tipe: 'beli' });
+          });
+          db.SyncLog.push(b.syncId); if (db.SyncLog.length > 300) db.SyncLog.splice(0, 100);
+        }
+        (b.pets || []).slice(0, 30).forEach(m => { if (m && m.id) upsert('PlayerPets', { ...m, playerId: p.id, stage: Math.min(3, Math.max(1, +m.stage || 1)) }); });
+        return { bintang: p.bintang, inventory: inv(p.id) };
+      }
+      case 'adm_list': { auth(b, 'admin'); const o = {}; (b.tables || []).forEach(t => { if (db[t] && t !== 'Admins' && t !== 'Settings' && t !== 'SyncLog') o[t] = db[t]; }); return JSON.parse(JSON.stringify(o)); }
+      case 'adm_save': {
+        auth(b, 'admin'); const t = b.table; if (!PRE[t]) fail('Tabel tidak diizinkan');
+        const old = b.row.id ? db[t].find(x => x.id === b.row.id) : null, m = { ...(old || {}), ...b.row };
+        if (!m.id) m.id = uid(PRE[t]);
+        if (t === 'Players') {
+          m.nama = String(m.nama || '').trim(); m.nisn = String(m.nisn || '').trim();
+          if (!m.nama || !m.nisn) fail('Nama dan NISN wajib diisi');
+          if (db.Players.some(x => x.nisn === m.nisn && x.id !== m.id)) fail('NISN sudah dipakai pemain lain');
+          m.bintang = Math.max(0, +m.bintang || 0); if (!old) m.createdAt = now(); m.updatedAt = now();
+        }
+        if (['Pets', 'Needs', 'MiniGames'].includes(t) && (m.aktif === undefined || m.aktif === '')) m.aktif = 1;
+        return upsert(t, m);
+      }
+      case 'adm_remove': {
+        auth(b, 'admin'); const t = b.table; if (!PRE[t]) fail('Tabel tidak diizinkan');
+        db[t] = db[t].filter(x => x.id !== b.id);
+        if (t === 'Players') { db.PlayerPets = db.PlayerPets.filter(x => x.playerId !== b.id); db.Inventory = db.Inventory.filter(x => x.playerId !== b.id); }
+        if (t === 'Needs') db.Inventory = db.Inventory.filter(x => x.needId !== b.id);
+        return { removed: b.id };
+      }
+      case 'adm_upload': auth(b, 'admin'); return { id: uid('f'), url: 'data:' + b.mime + ';base64,' + b.data };
+      case 'adm_reward': {
+        auth(b, 'admin');
+        const cat = b.catId ? db.RewardCats.find(c => c.id === b.catId) : null;
+        const ov = b.bintang !== '' && b.bintang != null && !isNaN(Number(b.bintang));
+        const stars = ov ? Number(b.bintang) : (cat ? cat.bintang : 0);
+        if (!stars) fail('Jumlah bintang kosong');
+        const ids = b.playerIds || []; if (!ids.length) fail('Pilih minimal satu pemain');
+        let n = 0;
+        ids.forEach(id => {
+          const p = db.Players.find(x => x.id === id); if (!p) return;
+          p.bintang = Math.max(0, p.bintang + stars); p.updatedAt = now();
+          db.RewardLog.push({ id: uid('l'), ts: now(), playerId: p.id, playerNama: p.nama, kategori: cat ? cat.nama : 'Bonus', bintang: stars, catatan: b.catatan || '', tipe: ids.length > 1 ? 'massal' : 'individu' }); n++;
+        });
+        return { count: n, bintang: stars };
+      }
+      case 'adm_import': {
+        auth(b, 'admin'); let add = 0, skip = 0;
+        (b.rows || []).forEach(r => {
+          const nama = String(r.nama || '').trim(), nisn = String(r.nisn || '').trim();
+          if (!nama || !nisn || db.Players.some(x => x.nisn === nisn)) { skip++; return; }
+          db.Players.push({ id: uid('p'), nama, nisn, kelas: String(r.kelas || '').trim(), bintang: 0, createdAt: now(), updatedAt: now() }); add++;
+        });
+        return { added: add, skipped: skip };
+      }
+      case 'adm_settings': auth(b, 'admin'); return db.Settings;
+      case 'adm_settings_save': auth(b, 'admin'); Object.assign(db.Settings, b.settings || {}); return db.Settings;
+      case 'adm_passwd': {
+        const t = auth(b, 'admin'), a = db.Admins.find(x => x.id === t.id);
+        if (a.pass !== String(b.oldPass || '')) fail('Password lama salah');
+        if (String(b.newPass || '').length < 6) fail('Password baru minimal 6 karakter');
+        a.pass = String(b.newPass); return { ok: true };
+      }
+      default: fail('Aksi tidak dikenal');
+    }
+  }
+  return {
+    handle(b) { try { const r = route(b); sv(); return Promise.resolve(r); } catch (e) { if (e.code === 'AUTH') setTimeout(() => logout(true), 50); return Promise.reject(e); } },
+    reset() { db = seed(); sv(); Object.keys(localStorage).filter(k => k.startsWith('mvp_p_') || k.startsWith('mvp_cache_')).forEach(k => localStorage.removeItem(k)); }
+  };
+})();
+
+/* ================================================================
+   LOGIN / SESSION
+================================================================ */
+let loginRole = 'player', P = null, view = 'home', G = null, A = { page: 'dash', d: {}, psTab: 'hewan', rwTab: 'one' }, lastSync = 'ok', shopTab = 'toko';
+
+function renderLogin() {
+  stopTimers();
+  const pl = loginRole === 'player';
+  app.innerHTML = `<div class="login"><div class="logo">🐱🐶</div><h1>MVP</h1><p class="sub">My Virtual Pet · Master of Virtual Pet</p>
+  <div class="seg">${['player', 'admin'].map(r => `<button type="button" class="${loginRole === r ? 'on' : ''}" data-a="role" data-r="${r}">${r === 'player' ? '🎒 Siswa' : '👩‍🏫 Guru'}</button>`).join('')}</div>
+  <form class="card" id="lf"><label>${pl ? 'Nama' : 'Username'}</label><input name="u" required autocomplete="username" autocapitalize="off">
+  <label>${pl ? 'NISN' : 'Password'}</label><input name="p" type="password" required ${pl ? 'inputmode="numeric"' : ''} autocomplete="current-password">
+  <button class="btn block" style="margin-top:14px">Masuk 🐾</button><p class="err" id="lerr"></p></form>
+  ${demo() ? `<p class="demo">🧪 <b>Mode Demo</b> – data hanya di perangkat ini.<br>Siswa: <b>Budi</b> / <b>1234567890</b> · Guru: <b>admin</b> / <b>admin123</b></p>` : ''}
+  <button class="link" type="button" data-a="apiCfg">⚙️ Pengaturan koneksi</button></div>`;
+  $('#lf').onsubmit = async e => {
+    e.preventDefault(); const f = e.target, btn = f.querySelector('button'); btn.disabled = true; $('#lerr').textContent = '';
+    try { await doLogin(loginRole, f.elements.u.value.trim(), f.elements.p.value.trim()); } catch (er) { $('#lerr').textContent = er.message; btn.disabled = false; }
+  };
+}
+async function doLogin(role, u, p) {
+  session = null;
+  const r = await api('login', { role, username: u, password: p });
+  session = { token: r.token, role, user: r.user }; LS.set('mvp_session', session);
+  await boot();
+}
+async function boot() {
+  if (!session) return renderLogin();
+  if (session.role === 'admin') { A.page = 'dash'; return renderAdmin(); }
+  try { await bootPlayer(); } catch (e) { toast(e.message); logout(true); }
+}
+function logout(auto) {
+  if (P) { flushBeacon(); }
+  session = null; P = null; G = null; LS.del('mvp_session');
+  if (auto === true) toast('Silakan masuk lagi 🙂');
+  renderLogin();
+}
+function stopTimers() { if (G && G.iv) clearInterval(G.iv); }
+
+/* ================================================================
+   PLAYER STATE + SYNC
+================================================================ */
+const stars = () => P.base.bintang + (P.pending ? P.pending.b : 0) + P.cur.b;
+const qty = id => Math.max(0, (P.base.inv[id] || 0) + (P.pending && P.pending.inv[id] || 0) + (P.cur.inv[id] || 0));
+const settingsP = () => ({ sleepMinutes: Number(P.cat.settings.sleepMinutes) || 3, givesBeforeSleep: Number(P.cat.settings.givesBeforeSleep) || 4 });
+const petOf = my => P.cat.pets.find(x => x.id === my.petId) || { id: my.petId, nama: 'Pet', spesies: 'Pet', emoji: '🐾', expTeen: 10, expAdult: 25 };
+const wantOf = id => P.cat.wantCats.find(x => x.id === id);
+const needOf = id => P.cat.needs.find(x => x.id === id);
+const homePet = () => P.pets.find(p => !p.doneAt) || P.pets.filter(p => p.doneAt).sort((a, b) => b.doneAt - a.doneAt)[0];
+
+function saveLocal() { if (P) LS.set('mvp_p_' + P.user.id, { cur: P.cur, pending: P.pending, pets: P.pets, pend: P.pend, dirty: P.dirty }); }
+function addStars(n, log) { P.cur.b += n; if (log) P.cur.logs.push({ ts: now(), bintang: n, ...log }); saveLocal(); schedSync(); }
+function addInv(id, n) { P.cur.inv[id] = (P.cur.inv[id] || 0) + n; saveLocal(); schedSync(); }
+function touchPets() { P.ver++; P.dirty = true; saveLocal(); schedSync(); }
+
+async function bootPlayer() {
+  const id = session.user.id, loc = LS.get('mvp_p_' + id, null);
+  let b = null;
+  try { b = await api('bootstrap'); LS.set('mvp_cache_' + id, b); }
+  catch (e) { if (e.net) b = LS.get('mvp_cache_' + id, null); else throw e; }
+  if (!b) throw new Error('Tidak ada koneksi internet');
+  P = { user: b.player, cat: b.catalog, base: { bintang: b.player.bintang, inv: b.inventory || {} },
+    cur: (loc && loc.cur) || { b: 0, inv: {}, logs: [] }, pending: (loc && loc.pending) || null,
+    pets: (loc && loc.dirty) ? loc.pets : b.myPets, pend: (loc && loc.pend) || 0, dirty: !!(loc && loc.dirty), ver: 0, wasSleep: false };
+  view = 'home'; G = null; renderStudent(); syncNow();
+}
+
+let syncing = false, syncTimer = null;
+function schedSync() { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 2500); setSync('wait'); }
+function makeBatch() {
+  if (!P.pending && (P.cur.b || Object.keys(P.cur.inv).length || P.cur.logs.length || P.dirty)) {
+    P.pending = { id: uid('s'), b: P.cur.b, inv: P.cur.inv, logs: P.cur.logs };
+    P.cur = { b: 0, inv: {}, logs: [] };
+  }
+}
+async function syncNow() {
+  if (!P || syncing) return;
+  makeBatch(); if (!P.pending) { setSync('ok'); return; }
+  syncing = true; setSync('busy'); const ver = P.ver;
+  try {
+    const r = await api('sync', { syncId: P.pending.id, bintangDelta: P.pending.b, invDelta: P.pending.inv, logs: P.pending.logs, pets: P.pets });
+    P.base.bintang = r.bintang; P.base.inv = r.inventory; P.pending = null; if (P.ver === ver) P.dirty = false;
+    setSync('ok');
+  } catch (e) { setSync('off'); }
+  syncing = false; saveLocal(); const n = $('#starN'); if (n && P) n.textContent = stars();
+}
+/* dipanggil saat aplikasi ditutup / disembunyikan → kirim data ke Google Sheets */
+function flushBeacon() {
+  if (!P || !session) return;
+  makeBatch(); saveLocal(); if (!P.pending) return;
+  const body = { action: 'sync', token: session.token, syncId: P.pending.id, bintangDelta: P.pending.b, invDelta: P.pending.inv, logs: P.pending.logs, pets: P.pets };
+  if (demo()) { Mock.handle(body).catch(() => {}); return; }
+  try { navigator.sendBeacon(apiUrl(), new Blob([JSON.stringify(body)], { type: 'text/plain;charset=utf-8' })); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushBeacon(); });
+window.addEventListener('pagehide', flushBeacon);
+window.addEventListener('beforeunload', flushBeacon);
+window.addEventListener('online', () => syncNow());
+setInterval(() => { if (P && (P.dirty || P.pending || P.cur.b || P.cur.logs.length || Object.keys(P.cur.inv).length)) syncNow(); }, 15000);
+function setSync(s) {
+  lastSync = s; const c = $('#syncChip'); if (!c) return;
+  c.textContent = { ok: '☁️ Tersimpan', busy: '⏳ Menyimpan…', wait: '✏️ Perubahan…', off: '📴 Belum tersambung' }[s] || '';
+}
+
+/* ================================================================
+   PET HELPERS
+================================================================ */
+function petArt(cp, stage, sleeping, cls = '') {
+  const url = sleeping && cp.imgSleep ? cp.imgSleep : (stage === 3 ? cp.imgAdult : stage === 2 ? cp.imgTeen : cp.imgBaby);
+  if (url) return `<img class="pimg ${cls} ${sleeping && !cp.imgSleep ? 'sleepy' : ''}" src="${esc(url)}" alt="">`;
+  const emo = stage === 1 ? '🥚' : (cp.emoji || '🐾');
+  const size = cls === 'sm' ? (stage === 1 ? 44 : stage === 2 ? 58 : 74) : (stage === 1 ? 84 : stage === 2 ? 120 : 160);
+  return `<span class="pemo ${sleeping ? 'sleepy' : ''}" style="font-size:${size}px">${emo}${sleeping ? '<i class="zz">💤</i>' : ''}</span>`;
+}
+function expInfo(my, cp) {
+  const a = cp.expTeen || 10, b = cp.expAdult || 25;
+  if (my.stage >= 3) return { pct: 100, txt: 'MAX 🌟 (' + my.exp + ' EXP)' };
+  const lo = my.stage === 1 ? 0 : a, hi = my.stage === 1 ? a : b;
+  return { pct: Math.max(0, Math.min(100, Math.round((my.exp - lo) / (hi - lo) * 100))), txt: `EXP ${my.exp}/${hi}` };
+}
+function applyExp(my, add) {
+  const cp = petOf(my), old = my.stage; my.exp += add;
+  const st = my.exp >= cp.expAdult ? 3 : my.exp >= cp.expTeen ? 2 : 1;
+  if (st > my.stage) { my.stage = st; if (st === 3 && !my.doneAt) { my.doneAt = now(); my.active = 0; } }
+  return my.stage > old;
+}
+function burst(list) {
+  const fx = $('#fx'); if (!fx) return;
+  for (let i = 0; i < 6; i++) {
+    const s = document.createElement('span'); s.textContent = list[i % list.length];
+    s.style.left = rnd(30, 70) + '%'; s.style.top = rnd(35, 60) + '%'; s.style.animationDelay = (i * 0.07) + 's';
+    fx.appendChild(s); setTimeout(() => s.remove(), 1600);
+  }
+}
+function confetti() {
+  const em = ['🎉', '⭐', '💖', '🎊', '✨', '🐾'];
+  for (let i = 0; i < 34; i++) {
+    const s = document.createElement('span'); s.className = 'conf'; s.textContent = em[i % em.length];
+    s.style.left = rnd(0, 96) + 'vw'; s.style.animationDelay = (Math.random() * 1.2) + 's'; document.body.appendChild(s); setTimeout(() => s.remove(), 4200);
+  }
+}
+function scene(inner, bubble) {
+  return `<div class="scene" id="scene"><div class="wall"></div><div class="floor"></div><div class="win"></div><div class="frame">🖼️</div><div class="plant">🪴</div><div class="rug"></div>
+  ${bubble ? `<div class="bubble" id="bubble">${bubble}</div>` : ''}${inner}<div class="fx" id="fx"></div></div>`;
+}
+
+/* ================================================================
+   STUDENT UI
+================================================================ */
+function renderStudent() {
+  const tabs = [['home', '🏠', 'Home'], ['adopt', '🐾', 'Adopsi'], ['pets', '🐶', 'My Pets'], ['shop', '🛒', 'Shop'], ['games', '🎮', 'Game'], ['me', '👤', 'Profil']];
+  const cur = view === 'play' ? 'games' : view;
+  app.innerHTML = `<div class="sh"><header class="top"><div class="chip star">⭐ <b id="starN">${stars()}</b></div><div class="chip" id="syncChip" data-a="syncNow" style="cursor:pointer"></div><div class="grow"></div><div class="hi">Hai, ${esc(P.user.nama.split(' ')[0])}! 👋</div></header>
+  <main class="main" id="main"></main><nav class="nav">${tabs.map(t => `<button type="button" class="${cur === t[0] ? 'on' : ''}" data-a="nav" data-v="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('')}</nav></div>`;
+  renderMain();
+}
+const views = {};
+function renderMain() {
+  const m = $('#main'); if (!m) return;
+  m.innerHTML = (views[view] || views.home)();
+  const n = $('#starN'); if (n) n.textContent = stars();
+  setSync(lastSync);
+  const tf = $('#tf'); if (tf) { tf.onsubmit = e => { e.preventDefault(); ACT.ans({ v: $('#tin').value }); }; $('#tin').focus(); }
+}
+
+views.home = () => {
+  const my = homePet();
+  const pend = P.pend > 0 ? `<div class="card pendc"><span>🎁 Ada <b>${P.pend}⭐</b> belum dikumpulkan</span>${B('sm y', 'collect', 'Kumpulkan')}</div>` : '';
+  if (!my) {
+    return pend + scene(`<div class="pet duoL" style="font-size:96px">🐱</div><div class="pet duoR" style="font-size:96px">🐶</div>`, 'Halo! Adopsi aku ya 💕')
+      + `<div class="card center"><h3>Kamu belum punya pet</h3><p>Pilih hewan lucu, rawat, dan buat dia tumbuh dewasa!</p>${B('block', 'nav', '🐾 Adopsi Sekarang', { v: 'adopt' })}</div>`;
+  }
+  const cp = petOf(my), sl = my.sleepUntil > now(), wc = my.wantCatId ? wantOf(my.wantCatId) : null, ei = expInfo(my, cp);
+  let bub = sl ? '💤 Zzz… aku sedang tidur' : (wc ? `${wc.emoji} ${esc(wc.pesan || 'Aku mau ' + wc.nama + '!')}` : 'Tap aku ya! 💕');
+  if (my.doneAt && !wc && !sl) bub = 'Thank you for being a good Master of Pet 💖';
+  return pend + scene(`<div class="pet ${sl ? 'sleep' : ''}" id="petEl" data-a="tapPet">${petArt(cp, my.stage, sl)}</div>`, bub) + `
+  <div class="card"><div class="row" style="justify-content:space-between"><div><b style="font-size:20px">${esc(my.nama)}</b><br><small>${esc(cp.nama)}</small></div><div class="chips" style="margin:0"><span class="chip">${STAGE[my.stage - 1]}</span>${my.doneAt ? '<span class="chip ok">🏅 Lulus</span>' : ''}</div></div>
+  <div class="bar" style="margin-top:10px"><i style="width:${ei.pct}%"></i></div><div class="row" style="justify-content:space-between;margin-top:4px"><small>${ei.txt}</small><small id="sleepInfo">${sl ? '💤 Tidur ' + mmss(my.sleepUntil - now()) : '😊 Segar'}</small></div></div>
+  <div class="row">${B('y', 'openGive', '🎁 Beri')}${B('b', 'sleepNow', '😴 Tidurkan')}${B('p', 'bag', '🎒 Tas')}</div>
+  ${my.doneAt ? `<div style="margin-top:12px">${B('block y', 'cert', '🏅 Lihat Sertifikat MVP', { id: my.id })}</div>` : ''}`;
+};
+
+views.adopt = () => {
+  const busy = P.pets.find(p => !p.doneAt);
+  const list = P.cat.pets;
+  return `<h2>🐾 Adopsi Hewan</h2>${busy ? `<div class="card" style="background:var(--yellow)">Rawat dulu <b>${esc(busy.nama)}</b> sampai dewasa, baru adopsi lagi ya! 💛</div>` : ''}
+  ${list.length ? list.map(x => `<div class="card petrow">${petArt(x, 1, false, 'sm')}<div class="grow"><b>${esc(x.nama)}</b><br><small>${esc(x.spesies)} · tumbuh di ${x.expAdult} EXP</small></div>${B(busy ? 'off ghost sm' : 'sm', 'adoptAsk', 'Adopsi', { id: x.id })}</div>`).join('') : '<div class="card center">Belum ada hewan. Minta guru menambahkan 🙂</div>'}`;
+};
+
+views.pets = () => {
+  const l = P.pets.slice().sort((a, b) => b.adoptedAt - a.adoptedAt);
+  return `<h2>🐶 My Pets</h2>` + (l.length ? l.map(my => {
+    const cp = petOf(my), ei = expInfo(my, cp);
+    return `<div class="card petrow">${petArt(cp, my.stage, false, 'sm')}<div class="grow"><b>${esc(my.nama)}</b> <span class="chip">${STAGE[my.stage - 1]}</span><br><small>${esc(cp.nama)} · adopsi ${new Date(my.adoptedAt).toLocaleDateString('id-ID')}</small>
+    <div class="bar" style="margin:6px 0"><i style="width:${ei.pct}%"></i></div>${my.doneAt ? B('sm y', 'cert', '🏅 Sertifikat', { id: my.id }) : '<small>Sedang dirawat 💕</small>'}</div></div>`;
+  }).join('') : '<div class="card center">Belum ada pet. Yuk adopsi dulu!</div>');
+};
+
+views.shop = () => {
+  const tabs = `<div class="tabs"><button type="button" class="${shopTab === 'toko' ? 'on' : ''}" data-a="shopTab" data-v="toko">🛒 Toko</button><button type="button" class="${shopTab === 'tas' ? 'on' : ''}" data-a="shopTab" data-v="tas">🎒 Tas Saya</button></div>`;
+  const ic = n => n.img ? `<img src="${esc(n.img)}" alt="">` : `<span class="e">${esc(n.emoji || '🎁')}</span>`;
+  if (shopTab === 'tas') {
+    const l = P.cat.needs.filter(n => qty(n.id) > 0);
+    return `<h2>🛒 Pet Shop</h2>${tabs}` + (l.length ? `<div class="shopg">${l.map(n => { const w = wantOf(n.wantCatId); return `<div class="card">${ic(n)}<br><b>${esc(n.nama)}</b><br><small>${w ? esc(w.emoji + ' ' + w.nama) : ''}</small><br><span class="chip ok">x${qty(n.id)}</span></div>`; }).join('')}</div>` : '<div class="card center"><div class="big">🎒</div>Tas masih kosong. Beli di toko!</div>');
+  }
+  return `<h2>🛒 Pet Shop</h2>${tabs}<div class="shopg">${P.cat.needs.map(n => { const w = wantOf(n.wantCatId), ok = stars() >= n.harga; return `<div class="card">${ic(n)}<br><b>${esc(n.nama)}</b><br><small>${w ? esc(w.emoji + ' ' + w.nama) : ''} · +${n.exp} EXP</small><br><span class="price">⭐ ${n.harga}</span>
+  <div style="margin-top:6px">${B(ok ? 'sm block' : 'sm block ghost', 'buy', 'Beli', { id: n.id })}</div><small>Punya: ${qty(n.id)}</small></div>`; }).join('') || '<div class="card center">Toko belum ada barang.</div>'}</div>`;
+};
+
+views.games = () => `<h2>🎮 Mini Game</h2>` + (P.pend > 0 ? `<div class="card pendc"><span>🎁 <b>${P.pend}⭐</b> belum dikumpulkan</span>${B('sm y', 'collect', 'Kumpulkan')}</div>` : '') +
+  (P.cat.games.length ? P.cat.games.map(g => `<div class="card row"><div class="grow"><b>${esc(g.judul)}</b><br><small>${g.tipe === 'kali' ? '✖️ Perkalian otomatis' : '📝 Soal dari guru'} · ⏱️ ${g.timer} detik · ⭐ ${g.bintangPerSoal}/soal</small></div>${B('sm', 'play', 'Main ▶', { id: g.id })}</div>`).join('') : '<div class="card center">Belum ada mini game.</div>');
+
+views.me = () => {
+  const done = P.pets.filter(p => p.doneAt);
+  return `<div class="card center"><div class="big">🧒</div><h2>${esc(P.user.nama)}</h2><p>Kelas ${esc(P.user.kelas || '-')} · NISN ${esc(P.user.nisn)}</p><span class="chip star">⭐ ${stars()}</span></div>
+  <div class="card"><b>🏅 Sertifikat MVP</b>${done.length ? done.map(m => `<div class="row" style="margin-top:8px"><span class="grow">${esc(m.nama)} (${esc(petOf(m).nama)})</span>${B('sm y', 'cert', 'Buka', { id: m.id })}</div>`).join('') : '<p><small>Buat pet sampai dewasa untuk mendapatkan sertifikat “Master of Virtual Pet”.</small></p>'}</div>
+  <div class="card"><b>☁️ Data</b><p><small>Data tersimpan otomatis ke Google Sheets saat kamu menutup aplikasi.</small></p>${B('b block', 'syncNow', '🔄 Simpan sekarang')}</div>
+  ${B('ghost block', 'logout', 'Keluar')}`;
+};
+
+/* --- student actions --- */
+ACT.role = d => { loginRole = d.r; renderLogin(); };
+ACT.apiCfg = () => modal('⚙️ Koneksi', `<label>URL Web App Google Apps Script</label><input name="url" value="${esc(LS.get('mvp_api', '') || API_URL)}" placeholder="https://script.google.com/macros/s/…/exec"><p><small>Kosongkan untuk Mode Demo.</small></p>${demo() ? '' : ''}`, { onOk: async v => { LS.set('mvp_api', v.url.trim()); location.reload(); } });
+ACT.closeModal = () => closeModal();
+ACT.nav = d => { if (G) { stopTimers(); G = null; } view = d.v; renderStudent(); window.scrollTo(0, 0); };
+ACT.shopTab = d => { shopTab = d.v; renderMain(); };
+ACT.bag = () => { shopTab = 'tas'; view = 'shop'; renderStudent(); };
+ACT.syncNow = () => { syncNow(); toast('Menyimpan…'); };
+ACT.logout = () => logout();
+ACT.collect = () => { const n = P.pend; if (n > 0) { P.pend = 0; addStars(n); toast('+' + n + ' ⭐ terkumpul!'); renderStudent(); } };
+
+ACT.tapPet = () => {
+  const my = homePet(); if (!my) return;
+  const sl = my.sleepUntil > now();
+  if (!sl && !my.wantCatId && !my.doneAt) {
+    const ok = P.cat.wantCats.filter(w => P.cat.needs.some(n => n.wantCatId === w.id));
+    if (ok.length) { my.wantCatId = ok[rnd(0, ok.length - 1)].id; touchPets(); }
+  }
+  renderMain();
+  const el = $('#petEl'); if (el) el.classList.add('wig');
+  burst(sl ? ['💤'] : ['💖', '💕', '🐾']);
+};
+ACT.openGive = () => {
+  const my = homePet(); if (!my) return;
+  if (my.sleepUntil > now()) return toast('Shhh… ' + my.nama + ' sedang tidur 💤');
+  if (!my.wantCatId) return toast('Tap pet dulu untuk tahu keinginannya! 👆');
+  const wc = wantOf(my.wantCatId), items = P.cat.needs.filter(n => n.wantCatId === my.wantCatId && qty(n.id) > 0);
+  if (!items.length) {
+    return modal(`${wc.emoji} ${esc(wc.nama)}`, `<div class="center"><div class="big">😿</div><p>Kamu belum punya item untuk <b>${esc(wc.nama)}</b>.</p><p><small>Keinginan pet tidak berubah. Beli dulu di Pet Shop pakai ⭐ ya!</small></p>${B('y block', 'toShop', '🛒 Ke Toko')}</div>`, { noFoot: true });
+  }
+  modal(`${wc.emoji} ${esc(wc.pesan || wc.nama)}`, `<p>Beri apa untuk ${esc(my.nama)}?</p><div class="gridi">${items.map(n => `<button type="button" class="item" data-a="giveItem" data-id="${esc(n.id)}">${n.img ? `<img src="${esc(n.img)}">` : `<span class="e">${esc(n.emoji || '🎁')}</span>`}${esc(n.nama)}<br><small>x${qty(n.id)} · +${n.exp} EXP</small></button>`).join('')}</div>`, { noFoot: true });
+};
+ACT.toShop = () => { closeModal(); shopTab = 'toko'; view = 'shop'; renderStudent(); };
+ACT.giveItem = d => {
+  const my = homePet(), n = needOf(d.id); closeModal();
+  if (!my || !n || qty(n.id) < 1 || my.wantCatId !== n.wantCatId) return;
+  addInv(n.id, -1); my.wantCatId = ''; my.gives = (my.gives || 0) + 1;
+  const evo = applyExp(my, Number(n.exp) || 5);
+  touchPets(); renderMain(); burst([n.emoji || '💖', '💖', '✨']);
+  if (evo) return setTimeout(() => celebrate(my), 500);
+  if (my.gives >= settingsP().givesBeforeSleep) { sleepPet(my, true); }
+  else toast(my.nama + ' senang! +' + (n.exp || 5) + ' EXP 💖');
+};
+function sleepPet(my, auto) {
+  my.sleepUntil = now() + settingsP().sleepMinutes * 60000; my.gives = 0; touchPets(); renderMain();
+  toast(auto ? my.nama + ' mengantuk dan tidur 😴' : my.nama + ' tidur dulu ya 😴');
+}
+ACT.sleepNow = () => { const my = homePet(); if (!my) return; if (my.sleepUntil > now()) return toast('Sudah tidur 💤'); sleepPet(my, false); };
+function celebrate(my) {
+  const cp = petOf(my), adult = my.stage === 3;
+  modal(adult ? '🎉 Pet-mu Dewasa!' : '✨ Evolusi!', `<div class="center"><div>${petArt(cp, my.stage, false)}</div><h3>${esc(my.nama)} ${adult ? 'sudah dewasa!' : 'tumbuh menjadi ' + STAGE[my.stage - 1] + '!'}</h3><p>“Thank you for being a good Master of Pet” 💖</p>${adult ? B('y block', 'cert', '🏅 Ambil Sertifikat MVP', { id: my.id }) : ''}</div>`, { noFoot: true });
+  confetti();
+}
+ACT.adoptAsk = d => {
+  const x = P.cat.pets.find(p => p.id === d.id); if (!x || P.pets.find(p => !p.doneAt)) return;
+  modal('Adopsi ' + esc(x.nama), `<div class="center">${petArt(x, 1, false)}</div><label>Beri nama pet-mu</label><input name="nama" required maxlength="20" value="${esc(x.spesies)}">`, {
+    ok: 'Adopsi 💖', onOk: async v => {
+      const my = { id: uid('m'), petId: x.id, nama: String(v.nama).trim() || x.spesies, exp: 0, stage: 1, wantCatId: '', sleepUntil: 0, gives: 0, adoptedAt: now(), doneAt: 0, active: 1 };
+      P.pets.push(my); touchPets(); view = 'home'; renderStudent(); confetti(); toast('Selamat! ' + my.nama + ' kini milikmu 🎉');
+    } });
+};
+ACT.buy = d => {
+  const n = needOf(d.id); if (!n) return;
+  if (stars() < n.harga) return toast('Bintang belum cukup ⭐ Kumpulkan lewat mini game!');
+  addStars(-n.harga, { kind: 'beli', text: 'Beli ' + n.nama }); addInv(n.id, 1); renderMain(); toast('Dibeli: ' + n.nama + ' ' + (n.emoji || '') + ' (masuk Tas)');
+};
+
+/* --- certificate --- */
+ACT.cert = d => {
+  closeModal();
+  const my = P.pets.find(p => p.id === d.id); if (!my) return;
+  const cp = petOf(my), s = P.cat.settings, tgl = new Date(my.doneAt || now()).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const o = document.createElement('div'); o.className = 'certov'; o.id = 'certov';
+  o.innerHTML = `<div class="certwrap"><div class="cert"><div style="font-size:34px">🏅🐾🏅</div><h2>SERTIFIKAT</h2><div>diberikan kepada</div><div class="nm">${esc(P.user.nama)}</div>
+  <p>karena telah berhasil merawat <b>${esc(my.nama)}</b> hingga tumbuh dewasa<br>dan berhak menyandang gelar</p><div class="mvp">🌟 MVP — “Master of Virtual Pet” 🌟</div>
+  ${petArt(cp, 3, false)}<div><span class="say">“Thank you for being a good Master of Pet” 💖<br><small>— ${esc(my.nama)}</small></span></div>
+  <div class="sig"><div>${esc(tgl)}<br><small>Tanggal</small></div><div>${esc(s.teacherName || 'Guru')}<br><small>${esc(s.schoolName || '')}</small></div></div></div>
+  <div class="certbtn">${B('y', 'printCert', '🖨️ Cetak / Simpan PDF')}${B('ghost', 'closeCert', 'Tutup')}</div></div>`;
+  document.body.appendChild(o); confetti();
+};
+ACT.closeCert = () => { const c = $('#certov'); if (c) c.remove(); };
+ACT.printCert = () => window.print();
+
+/* --- mini game --- */
+function parseSoal(g) { try { const a = typeof g.soal === 'string' ? JSON.parse(g.soal || '[]') : g.soal; return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function makeQ() {
+  const g = G.g;
+  if (g.tipe === 'kali') {
+    const lo = Number(g.kaliMin) || 2, hi = Math.max(lo, Number(g.kaliMax) || 10), a = rnd(lo, hi), b = rnd(lo, hi), ans = a * b;
+    const set = new Set([ans]);
+    shuffle([ans + a, ans - a, ans + b, ans - b, ans + 1, ans - 1, ans + 10, ans - 10, ans + 2, ans - 2]).forEach(x => { if (set.size < 4 && x > 0) set.add(x); });
+    let k = 3; while (set.size < 4) set.add(ans + (k++));
+    return { q: `${a} × ${b} = ?`, a: String(ans), choices: shuffle([...set].map(String)) };
+  }
+  if (!G.order || G.oi >= G.order.length) { G.order = shuffle(G.pool); G.oi = 0; }
+  const s = G.order[G.oi++], w = (s.w || []).filter(Boolean);
+  return { q: s.q, a: String(s.a), choices: w.length ? shuffle([String(s.a), ...w.map(String)]) : null };
+}
+const norm = x => String(x).trim().toLowerCase().replace(',', '.');
+ACT.play = d => {
+  const g = P.cat.games.find(x => x.id === d.id); if (!g) return;
+  const pool = parseSoal(g); if (g.tipe !== 'kali' && !pool.length) return toast('Soal belum diisi oleh guru');
+  G = { g, pool, endAt: now() + (Number(g.timer) || 60) * 1000, benar: 0, salah: 0, stars: 0, locked: false, finished: false };
+  G.cur = makeQ(); view = 'play'; renderStudent(); G.iv = setInterval(gameTick, 250);
+};
+views.play = () => {
+  if (!G) return views.games();
+  const g = G.g;
+  if (G.finished) return `<div class="card center"><div class="big">⏰</div><h2>Waktu habis!</h2><p>Soal benar: <b>${G.benar}</b> · salah: <b>${G.salah}</b></p><div class="chip star" style="font-size:22px">⭐ +${G.stars}</div><p><small>Kumpulkan bintangnya supaya bisa dipakai belanja!</small></p>
+  ${B('block y', 'collectGame', '⭐ Kumpulkan Bintang')}<div style="margin-top:8px">${B('block ghost', 'playAgain', '🔁 Main lagi', { id: g.id })}</div></div>`;
+  const q = G.cur, rem = Math.max(0, G.endAt - now());
+  return `<div class="card"><div class="gh"><b>${esc(g.judul)}</b><span class="chip" id="gt">⏱️ ${mmss(rem)}</span></div><div class="bar"><i id="gbar" style="width:${rem / (g.timer * 1000) * 100}%"></i></div>
+  <div class="gstat"><span>✅ ${G.benar}</span><span>⭐ ${G.stars}</span></div><div class="q">${esc(q.q)}</div>
+  ${q.choices ? `<div class="chg">${q.choices.map(c => `<button type="button" class="btn ch" data-a="ans" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : `<form id="tf"><input id="tin" autocomplete="off" placeholder="Jawabanmu…" style="font-size:22px;text-align:center"><button class="btn block" style="margin-top:10px">Jawab</button></form>`}
+  <div style="margin-top:14px">${B('ghost sm', 'quitGame', 'Selesai sekarang')}</div></div>`;
+};
+function gameTick() {
+  if (!G || G.finished) return;
+  const rem = G.endAt - now(), t = $('#gt'), b = $('#gbar');
+  if (t) t.textContent = '⏱️ ' + mmss(rem); if (b) b.style.width = Math.max(0, rem / (G.g.timer * 1000) * 100) + '%';
+  if (rem <= 0) endGame();
+}
+function endGame() {
+  if (!G || G.finished) return;
+  clearInterval(G.iv); G.finished = true;
+  P.cur.logs.push({ ts: now(), kind: 'game', gameId: G.g.id, judul: G.g.judul, benar: G.benar, bintang: G.stars }); saveLocal(); schedSync();
+  renderMain();
+}
+ACT.ans = d => {
+  if (!G || G.finished || G.locked) return;
+  G.locked = true;
+  const ok = norm(d.v) === norm(G.cur.a);
+  if (ok) { G.benar++; G.stars += Number(G.g.bintangPerSoal) || 1; P.pend += Number(G.g.bintangPerSoal) || 1; saveLocal(); } else G.salah++;
+  document.querySelectorAll('.ch').forEach(b => { if (norm(b.dataset.v) === norm(G.cur.a)) b.classList.add('ok'); else if (b.dataset.v === d.v) b.classList.add('bad'); });
+  if (!G.cur.choices) toast(ok ? '✅ Benar!' : '❌ Jawaban: ' + G.cur.a, 900);
+  setTimeout(() => { if (!G || G.finished) return; G.locked = false; G.cur = makeQ(); renderMain(); }, ok ? 450 : 900);
+};
+ACT.quitGame = () => endGame();
+ACT.collectGame = () => { ACT.collect(); G = null; view = 'games'; renderStudent(); };
+ACT.playAgain = d => { if (P.pend > 0) ACT.collect(); G = null; ACT.play(d); };
+
+/* clock tick for sleeping pet */
+setInterval(() => {
+  if (!P || !session || session.role !== 'player' || view !== 'home') return;
+  const my = homePet(); if (!my) return;
+  const sl = my.sleepUntil > now(), el = $('#sleepInfo');
+  if (sl && el) el.textContent = '💤 Tidur ' + mmss(my.sleepUntil - now());
+  if (P.wasSleep && !sl) { P.wasSleep = false; toast(my.nama + ' sudah bangun! 🌞'); renderMain(); }
+  P.wasSleep = sl;
+}, 1000);
+
+/* ================================================================
+   ADMIN / GURU
+================================================================ */
+const APAGES = [['dash', '📊', 'Dashboard'], ['players', '👧', 'Pemain'], ['petshop', '🏪', 'Pet Shop'], ['reward', '⭐', 'Reward'], ['rewardcat', '🏷️', 'Kategori Reward'], ['wantcat', '💭', 'Kategori Keinginan'], ['collection', '🐾', 'Koleksi Pet'], ['minigame', '🎮', 'Mini Game'], ['settings', '⚙️', 'Pengaturan']];
+function renderAdmin() {
+  app.innerHTML = `<div class="ad"><aside class="side" id="side"><div class="brand">🐾 MVP<small>Panel Guru · ${esc(session.user.nama)}</small></div>
+  ${APAGES.map(p => `<button type="button" class="nv" data-a="apg" data-p="${p[0]}" id="nv_${p[0]}"><span>${p[1]}</span>${p[2]}</button>`).join('')}<div class="grow"></div>${B('ghost block', 'logout', 'Keluar')}</aside>
+  <div class="adm"><header class="atop">${B('ghost sm', 'menu', '☰')}<b id="atitle"></b></header><div class="apage" id="apage"></div></div></div>`;
+  goA(A.page);
+}
+ACT.menu = () => $('#side').classList.toggle('open');
+ACT.apg = d => { goA(d.p); };
+
+async function goA(p, keep) {
+  A.page = p; const side = $('#side'); if (side) side.classList.remove('open');
+  document.querySelectorAll('.side .nv').forEach(b => b.classList.toggle('on', b.id === 'nv_' + p));
+  const def = PAGES[p], t = $('#atitle'); if (t) t.textContent = APAGES.find(x => x[0] === p)[2];
+  const pg = $('#apage'), y = window.scrollY;
+  if (!keep) pg.innerHTML = '<div class="card center">⏳ Memuat…</div>';
+  try {
+    A.d = def.load.length ? await api('adm_list', { tables: def.load }) : {};
+    if (def.extra) await def.extra();
+    pg.innerHTML = def.html(A.d); if (def.after) def.after();
+    if (keep) window.scrollTo(0, y);
+  } catch (e) { pg.innerHTML = `<div class="card">⚠️ ${esc(e.message)}</div>`; }
+}
+const head = (title, btns = '') => `<div class="ph"><h2>${title}</h2><div class="row">${btns}</div></div>`;
+const search = '<input id="srch" placeholder="🔍 Cari…" style="margin-bottom:8px">';
+const stripTags = s => String(s).replace(/<[^>]*>/g, ' ');
+const tr = cells => `<tr data-s="${esc(stripTags(cells.join(' ')).toLowerCase())}">${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
+const tbl = (hd, rws) => `<div class="scroll"><table class="tbl"><thead><tr>${hd.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody id="tb">${rws.join('') || `<tr><td colspan="${hd.length}" class="empty">Belum ada data</td></tr>`}</tbody></table></div>`;
+const acts = (t, id) => `<button type="button" class="btn sm y" data-a="edit" data-t="${t}" data-id="${esc(id)}">✏️</button><button type="button" class="btn sm danger" data-a="del" data-t="${t}" data-id="${esc(id)}">🗑️</button>`;
+const thumb = (u, e) => u ? `<img class="th" src="${esc(u)}" alt="">` : (e || '🖼️');
+const nameOf = (list, id, k = 'nama') => { const x = (list || []).find(y => y.id === id); return x ? x[k] : '-'; };
+document.addEventListener('input', e => {
+  if (e.target.id === 'srch') { const q = e.target.value.toLowerCase(); document.querySelectorAll('#tb tr[data-s]').forEach(r => r.classList.toggle('hide', !r.dataset.s.includes(q))); }
+});
+
+/* ---- generic CRUD entities ---- */
+const SEL_AKTIF = [[1, 'Aktif'], [0, 'Nonaktif']];
+const ENT = {
+  Players: { t: 'Pemain', fields: [{ k: 'nama', l: 'Nama', req: 1 }, { k: 'nisn', l: 'NISN (dipakai sebagai password)', req: 1 }, { k: 'kelas', l: 'Kelas' }, { k: 'bintang', l: 'Bintang ⭐', type: 'number', def: 0 }] },
+  WantCats: { t: 'Kategori Keinginan', fields: [{ k: 'emoji', l: 'Emoji', req: 1, def: '🍖' }, { k: 'nama', l: 'Nama (mis. Lapar)', req: 1 }, { k: 'pesan', l: 'Kata-kata pet', def: 'Aku mau …!' }] },
+  RewardCats: { t: 'Kategori Reward', fields: [{ k: 'emoji', l: 'Emoji', def: '⭐' }, { k: 'nama', l: 'Nama perbuatan baik', req: 1 }, { k: 'bintang', l: 'Jumlah bintang', type: 'number', def: 2, req: 1 }] },
+  Needs: { t: 'Kebutuhan Pet', fields: [{ k: 'emoji', l: 'Emoji', def: '🎁' }, { k: 'nama', l: 'Nama barang', req: 1 }, { k: 'wantCatId', l: 'Untuk keinginan', type: 'select', opts: d => d.WantCats.map(w => [w.id, w.emoji + ' ' + w.nama]), req: 1 },
+    { k: 'harga', l: 'Harga (⭐)', type: 'number', def: 3 }, { k: 'exp', l: 'EXP yang didapat pet', type: 'number', def: 5 }, { k: 'img', l: 'Gambar (opsional, PNG/JPEG)', type: 'image' }, { k: 'aktif', l: 'Status', type: 'select', opts: () => SEL_AKTIF, num: 1, def: 1 }] },
+  Pets: { t: 'Hewan', wide: 1, fields: [{ k: 'nama', l: 'Nama hewan', req: 1 }, { k: 'spesies', l: 'Spesies', def: '' }, { k: 'emoji', l: 'Emoji cadangan', def: '🐾' },
+    { k: 'expTeen', l: 'EXP menjadi Remaja', type: 'number', def: 10 }, { k: 'expAdult', l: 'EXP menjadi Dewasa', type: 'number', def: 25 },
+    { k: 'imgBaby', l: '🥚 Telur / Anakan', type: 'image' }, { k: 'imgTeen', l: '🐣 Remaja', type: 'image' }, { k: 'imgAdult', l: '🐾 Dewasa', type: 'image' }, { k: 'imgSleep', l: '😴 Tidur', type: 'image' },
+    { k: 'aktif', l: 'Tampil di adopsi', type: 'select', opts: () => SEL_AKTIF, num: 1, def: 1 }] },
+  MiniGames: { t: 'Mini Game', fields: [{ k: 'judul', l: 'Judul', req: 1 }, { k: 'tipe', l: 'Jenis', type: 'select', opts: () => [['kali', '✖️ Perkalian otomatis (sistem)'], ['custom', '📝 Soal dari guru']], def: 'kali' },
+    { k: 'timer', l: 'Timer (detik)', type: 'number', def: 60, req: 1 }, { k: 'bintangPerSoal', l: 'Bintang per soal benar', type: 'number', def: 2, req: 1 },
+    { k: 'kaliMin', l: 'Perkalian: angka terkecil', type: 'number', def: 2 }, { k: 'kaliMax', l: 'Perkalian: angka terbesar', type: 'number', def: 10 },
+    { k: 'soal', l: 'Soal guru (jenis “Soal dari guru”)', type: 'soal' }, { k: 'aktif', l: 'Status', type: 'select', opts: () => SEL_AKTIF, num: 1, def: 1 }] }
+};
+const soalToText = j => { try { return JSON.parse(j || '[]').map(s => [s.q, s.a, ...(s.w || [])].join(' | ')).join('\n'); } catch (e) { return ''; } };
+const textToSoal = t => JSON.stringify(String(t || '').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0] && a[1]).map(a => ({ q: a[0], a: a[1], w: a.slice(2).filter(Boolean) })));
+function imgField(name, label, val) {
+  return `<label>${label}</label><div class="imgf"><div class="imgp" id="pv_${name}">${val ? `<img src="${esc(val)}">` : '🖼️'}</div><div class="grow"><input type="hidden" name="${name}" value="${esc(val || '')}"><input type="file" accept="image/png,image/jpeg" data-up="${name}"><small id="st_${name}">PNG / JPEG</small></div></div>`;
+}
+function fieldHTML(f, v) {
+  if (f.type === 'image') return imgField(f.k, f.l, v);
+  if (f.type === 'select') return `<label>${f.l}</label><select name="${f.k}">${f.opts(A.d).map(o => `<option value="${esc(o[0])}" ${String(o[0]) === String(v) ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
+  if (f.type === 'soal') return `<label>${f.l}</label><textarea name="${f.k}" placeholder="Satu soal per baris:\nPertanyaan | Jawaban benar | Pilihan salah 1 | Pilihan salah 2 | Pilihan salah 3\n(kosongkan pilihan salah jika siswa mengetik jawaban)">${esc(soalToText(v))}</textarea>`;
+  return `<label>${f.l}${f.req ? ' *' : ''}</label><input name="${f.k}" ${f.type === 'number' ? 'type="number" step="any"' : ''} value="${esc(v)}">`;
+}
+function readField(f, v) {
+  if (f.type === 'number' || f.num) return Number(v) || 0;
+  if (f.type === 'soal') return textToSoal(v);
+  return String(v ?? '').trim();
+}
+function openForm(t, id) {
+  const E = ENT[t], row = id ? (A.d[t] || []).find(x => x.id === id) : null, r = row || {};
+  const body = E.fields.map(f => fieldHTML(f, r[f.k] ?? f.def ?? '')).join('');
+  modal((id ? 'Ubah ' : 'Tambah ') + E.t, body, { cls: E.wide ? 'wide' : '', onOk: async v => {
+    const out = id ? { id } : {};
+    for (const f of E.fields) { out[f.k] = readField(f, v[f.k]); if (f.req && (out[f.k] === '' || out[f.k] == null)) throw new Error(f.l + ' wajib diisi'); }
+    await api('adm_save', { table: t, row: out }); toast('Tersimpan ✅'); await goA(A.page, true);
+  } });
+}
+ACT.add = d => openForm(d.t);
+ACT.edit = d => openForm(d.t, d.id);
+ACT.del = d => confirmBox('Hapus data ini? Tindakan tidak bisa dibatalkan.', async () => { await api('adm_remove', { table: d.t, id: d.id }); toast('Dihapus'); await goA(A.page, true); });
+ACT.toggle = async d => { const r = A.d[d.t].find(x => x.id === d.id); await api('adm_save', { table: d.t, row: { id: r.id, aktif: r.aktif ? 0 : 1 } }); goA(A.page, true); };
+
+/* upload gambar */
+function shrink(file, max) {
+  return new Promise((res, rej) => {
+    if (!/^image\/(png|jpeg)$/.test(file.type)) return rej(new Error('Hanya PNG / JPEG'));
+    const fr = new FileReader();
+    fr.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const s = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        res({ data: c.toDataURL(file.type, .88).split(',')[1], mime: file.type });
+      };
+      im.onerror = () => rej(new Error('Gambar tidak valid')); im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+document.addEventListener('change', async e => {
+  const i = e.target.closest && e.target.closest('[data-up]'); if (!i || !i.files[0]) return;
+  const n = i.dataset.up, st = $('#st_' + n); st.textContent = 'Mengunggah…';
+  try {
+    const { data, mime } = await shrink(i.files[0], 520);
+    const r = await api('adm_upload', { name: n + '_' + Date.now() + (mime === 'image/png' ? '.png' : '.jpg'), mime, data });
+    i.form.elements[n].value = r.url; $('#pv_' + n).innerHTML = `<img src="${esc(r.url)}">`; st.textContent = '✅ Terunggah';
+  } catch (err) { st.textContent = '❌ ' + err.message; }
+});
+
+const PAGES = {};
+/* ---- Dashboard ---- */
+PAGES.dash = { load: ['Players', 'PlayerPets', 'Pets', 'Needs', 'RewardLog', 'GameLog'], html: d => {
+  const done = d.PlayerPets.filter(x => x.doneAt > 0), total = d.Players.reduce((s, p) => s + p.bintang, 0);
+  const top = d.PlayerPets.slice().sort((a, b) => b.stage - a.stage || b.exp - a.exp).slice(0, 5);
+  const rec = d.RewardLog.slice().sort((a, b) => b.ts - a.ts).slice(0, 8);
+  return head('📊 Dashboard') + `<div class="stats">${[['👧', d.Players.length, 'Pemain'], ['🐾', d.PlayerPets.length, 'Pet diadopsi'], ['🏅', done.length, 'Lulus MVP (dewasa)'], ['⭐', total, 'Bintang dipegang siswa'], ['🐶', d.Pets.length, 'Jenis hewan'], ['🎁', d.Needs.length, 'Item toko'], ['🎮', d.GameLog.length, 'Game dimainkan']].map(s => `<div class="stat">${s[0]}<b>${s[1]}</b>${s[2]}</div>`).join('')}</div>
+  <div class="two" style="margin-top:14px"><div class="card"><b>🏆 Perkembangan Pet Teratas</b>${top.length ? top.map(x => `<div class="row" style="margin-top:8px"><span class="grow">${esc(nameOf(d.Players, x.playerId))} – ${esc(x.nama)}</span><span class="chip">${STAGE[x.stage - 1]}</span></div>`).join('') : '<p><small>Belum ada.</small></p>'}</div>
+  <div class="card"><b>🕒 Aktivitas Bintang Terbaru</b>${rec.length ? rec.map(x => `<div class="row" style="margin-top:8px"><span class="grow">${esc(x.playerNama)} · ${esc(x.kategori)}</span><span class="chip ${x.bintang > 0 ? 'star' : ''}">${x.bintang > 0 ? '+' : ''}${x.bintang}⭐</span></div>`).join('') : '<p><small>Belum ada.</small></p>'}</div></div>`;
+} };
+/* ---- Pemain ---- */
+PAGES.players = { load: ['Players', 'PlayerPets', 'Pets'], html: d => {
+  const pm = {}; d.PlayerPets.forEach(x => (pm[x.playerId] = pm[x.playerId] || []).push(x));
+  const rows = d.Players.map(p => { const cur = (pm[p.id] || []).sort((a, b) => b.adoptedAt - a.adoptedAt)[0]; return tr([esc(p.nama), esc(p.nisn), esc(p.kelas || '-'), p.bintang + ' ⭐', cur ? `${esc(cur.nama)} · ${STAGE[cur.stage - 1]}${cur.doneAt ? ' ✅' : ''}` : '—', acts('Players', p.id)]); });
+  return head('👧 Database Pemain', B('', 'add', '＋ Tambah', { t: 'Players' }) + B('y', 'import', '📥 Import')) + search + tbl(['Nama', 'NISN', 'Kelas', 'Bintang', 'Pet', 'Aksi'], rows);
+} };
+ACT.import = () => modal('📥 Import Pemain', `<p><small>Tempel data, satu pemain per baris: <b>Nama, NISN, Kelas</b> (boleh dari Excel/Sheets).</small></p><textarea name="t" placeholder="Budi, 1234567890, 4A\nSari, 0987654321, 4A"></textarea>`, { ok: 'Import', onOk: async v => {
+  const rows = String(v.t || '').split('\n').map(l => l.split(/[\t,;]/).map(x => x.trim())).filter(a => a[0] && a[1]).map(a => ({ nama: a[0], nisn: a[1], kelas: a[2] || '' }));
+  if (!rows.length) throw new Error('Tidak ada data valid');
+  const r = await api('adm_import', { rows }); toast(`Ditambah ${r.added}, dilewati ${r.skipped}`); await goA('players', true);
+} });
+/* ---- Pet Shop ---- */
+PAGES.petshop = { load: ['Pets', 'Needs', 'WantCats'], html: d => {
+  const tabs = `<div class="tabs"><button type="button" class="${A.psTab === 'hewan' ? 'on' : ''}" data-a="psTab" data-v="hewan">🐶 Gallery Hewan</button><button type="button" class="${A.psTab === 'need' ? 'on' : ''}" data-a="psTab" data-v="need">🎁 Kebutuhan Pet</button></div>`;
+  if (A.psTab === 'need') {
+    const rows = d.Needs.map(n => tr([`${thumb(n.img, n.emoji)} ${esc(n.nama)}`, esc(nameOf(d.WantCats, n.wantCatId)), n.harga + ' ⭐', '+' + n.exp, n.aktif ? '✅' : '⛔', acts('Needs', n.id)]));
+    return head('🏪 Pet Shop', B('', 'add', '＋ Kebutuhan', { t: 'Needs' })) + tabs + search + tbl(['Barang', 'Untuk keinginan', 'Harga', 'EXP', 'Aktif', 'Aksi'], rows);
+  }
+  return head('🏪 Pet Shop', B('', 'add', '＋ Hewan', { t: 'Pets' })) + tabs + `<div class="gal">${d.Pets.map(p => `<div class="card"><b>${esc(p.emoji)} ${esc(p.nama)}</b> ${p.aktif ? '<span class="chip ok">Tampil</span>' : '<span class="chip">Sembunyi</span>'}
+  <div class="thumbs">${[[p.imgBaby, '🥚'], [p.imgTeen, p.emoji], [p.imgAdult, p.emoji], [p.imgSleep, '😴']].map(x => `<div>${x[0] ? `<img src="${esc(x[0])}">` : x[1]}</div>`).join('')}</div>
+  <small>Remaja ${p.expTeen} EXP · Dewasa ${p.expAdult} EXP</small><div class="row" style="margin-top:8px">${B('sm ghost', 'toggle', p.aktif ? 'Sembunyikan' : 'Tampilkan', { t: 'Pets', id: p.id })}${B('sm y', 'edit', '✏️', { t: 'Pets', id: p.id })}${B('sm danger', 'del', '🗑️', { t: 'Pets', id: p.id })}</div></div>`).join('') || '<div class="card">Belum ada hewan.</div>'}</div>`;
+} };
+ACT.psTab = d => { A.psTab = d.v; goA('petshop', true); };
+/* ---- Reward ---- */
+PAGES.reward = { load: ['Players', 'RewardCats', 'RewardLog'], html: d => {
+  const tabs = `<div class="tabs"><button type="button" class="${A.rwTab === 'one' ? 'on' : ''}" data-a="rwTab" data-v="one">👤 Perorangan</button><button type="button" class="${A.rwTab === 'mass' ? 'on' : ''}" data-a="rwTab" data-v="mass">👥 Massal</button></div>`;
+  const catSel = `<label>Kategori perbuatan baik</label><select name="catId">${d.RewardCats.map(c => `<option value="${c.id}">${esc(c.emoji)} ${esc(c.nama)} (+${c.bintang}⭐)</option>`).join('')}</select><label>Atau jumlah bintang manual (opsional)</label><input name="bintang" type="number" placeholder="kosongkan = pakai kategori"><label>Catatan</label><input name="catatan" placeholder="mis. Membantu membersihkan kelas">`;
+  const classes = [...new Set(d.Players.map(p => p.kelas).filter(Boolean))].sort();
+  const form = A.rwTab === 'one'
+    ? `<form class="card" id="rf1"><label>Pemain</label><select name="pid">${d.Players.map(p => `<option value="${p.id}">${esc(p.nama)} (${esc(p.kelas || '-')})</option>`).join('')}</select>${catSel}<button class="btn block" style="margin-top:12px">⭐ Beri Bintang</button></form>`
+    : `<form class="card" id="rf2"><label>Filter kelas</label><select id="kf"><option value="">Semua kelas</option>${classes.map(c => `<option>${esc(c)}</option>`).join('')}</select><label>Pilih pemain <span class="chip" id="selc" style="margin-left:6px">0</span></label><div class="row" style="margin-bottom:6px">${B('sm ghost', 'selAll', 'Pilih semua tampil')}${B('sm ghost', 'selNone', 'Kosongkan')}</div>
+      <div class="plist" id="pl">${d.Players.map(p => `<label data-k="${esc(p.kelas || '')}"><input type="checkbox" name="pc" value="${p.id}">${esc(p.nama)} <small>${esc(p.kelas || '')}</small></label>`).join('')}</div>${catSel}<button class="btn block" style="margin-top:12px">⭐ Beri Bintang ke yang Dipilih</button></form>`;
+  const logs = d.RewardLog.slice().sort((a, b) => b.ts - a.ts).slice(0, 30).map(x => tr([fmtT(x.ts), esc(x.playerNama), esc(x.kategori), (x.bintang > 0 ? '+' : '') + x.bintang + ' ⭐', esc(x.catatan || ''), esc(x.tipe)]));
+  return head('⭐ Reward Bintang') + tabs + form + `<h3>Riwayat Terbaru</h3>` + tbl(['Waktu', 'Pemain', 'Kategori', 'Bintang', 'Catatan', 'Tipe'], logs);
+}, after: () => {
+  const go = async (ids, f) => {
+    if (!ids.length) return toast('Pilih pemain dulu');
+    const r = await api('adm_reward', { playerIds: ids, catId: f.elements.catId.value, bintang: f.elements.bintang.value, catatan: f.elements.catatan.value });
+    toast(`+${r.bintang}⭐ diberikan ke ${r.count} pemain 🎉`); goA('reward', true);
+  };
+  const f1 = $('#rf1'); if (f1) f1.onsubmit = e => { e.preventDefault(); go([f1.elements.pid.value], f1).catch(er => toast(er.message)); };
+  const f2 = $('#rf2');
+  if (f2) {
+    const cnt = () => { $('#selc').textContent = f2.querySelectorAll('input[name=pc]:checked').length; };
+    f2.onsubmit = e => { e.preventDefault(); go([...f2.querySelectorAll('input[name=pc]:checked')].map(x => x.value), f2).catch(er => toast(er.message)); };
+    f2.addEventListener('change', cnt);
+    $('#kf').onchange = e => { document.querySelectorAll('#pl label').forEach(l => l.classList.toggle('hide', !!e.target.value && l.dataset.k !== e.target.value)); };
+  }
+} };
+ACT.rwTab = d => { A.rwTab = d.v; goA('reward', true); };
+ACT.selAll = () => { document.querySelectorAll('#pl label:not(.hide) input').forEach(i => i.checked = true); $('#rf2').dispatchEvent(new Event('change')); };
+ACT.selNone = () => { document.querySelectorAll('#pl input').forEach(i => i.checked = false); $('#rf2').dispatchEvent(new Event('change')); };
+/* ---- Kategori ---- */
+PAGES.rewardcat = { load: ['RewardCats'], html: d => head('🏷️ Kategori Reward', B('', 'add', '＋ Tambah', { t: 'RewardCats' })) + tbl(['Emoji', 'Nama', 'Bintang', 'Aksi'], d.RewardCats.map(c => tr([c.emoji, esc(c.nama), '+' + c.bintang + ' ⭐', acts('RewardCats', c.id)]))) };
+PAGES.wantcat = { load: ['WantCats'], html: d => head('💭 Kategori Keinginan Pet', B('', 'add', '＋ Tambah', { t: 'WantCats' })) + `<p><small>Saat pet di-tap, keinginannya dipilih acak dari kategori di sini. Pastikan tiap kategori punya barang di Pet Shop.</small></p>` + tbl(['Emoji', 'Nama', 'Kata-kata pet', 'Aksi'], d.WantCats.map(c => tr([c.emoji, esc(c.nama), esc(c.pesan), acts('WantCats', c.id)]))) };
+/* ---- Koleksi Pet ---- */
+PAGES.collection = { load: ['Pets'], html: d => head('🐾 Koleksi Pet', B('', 'add', '＋ Tambah Hewan', { t: 'Pets' })) + `<p><small>Unggah gambar tiap tahap (PNG/JPEG): telur/anakan, remaja, dewasa, dan tidur. Jika kosong, aplikasi memakai emoji.</small></p>` +
+  tbl(['Hewan', 'Telur/Anakan', 'Remaja', 'Dewasa', 'Tidur', 'EXP R/D', 'Aksi'], d.Pets.map(p => tr([`${esc(p.emoji)} ${esc(p.nama)}`, thumb(p.imgBaby, '🥚'), thumb(p.imgTeen, p.emoji), thumb(p.imgAdult, p.emoji), thumb(p.imgSleep, '😴'), p.expTeen + ' / ' + p.expAdult, acts('Pets', p.id)]))) };
+/* ---- Mini Game ---- */
+PAGES.minigame = { load: ['MiniGames', 'GameLog'], html: d => {
+  const rows = d.MiniGames.map(g => tr([esc(g.judul), g.tipe === 'kali' ? '✖️ Perkalian' : '📝 Soal guru (' + (() => { try { return JSON.parse(g.soal || '[]').length; } catch (e) { return 0; } })() + ')', g.timer + ' dtk', g.bintangPerSoal + ' ⭐', g.aktif ? '✅' : '⛔', acts('MiniGames', g.id)]));
+  const logs = d.GameLog.slice().sort((a, b) => b.ts - a.ts).slice(0, 15).map(x => tr([fmtT(x.ts), esc(x.playerNama), esc(x.judul), x.benar, '+' + x.bintang + ' ⭐']));
+  return head('🎮 Mini Game', B('', 'add', '＋ Tambah', { t: 'MiniGames' })) + tbl(['Judul', 'Jenis', 'Timer', 'Bintang/soal', 'Aktif', 'Aksi'], rows) + '<h3>Riwayat Main</h3>' + tbl(['Waktu', 'Pemain', 'Game', 'Benar', 'Bintang'], logs);
+} };
+/* ---- Pengaturan ---- */
+PAGES.settings = { load: [], extra: async () => { A.set = await api('adm_settings'); }, html: () => {
+  const s = A.set;
+  return head('⚙️ Pengaturan') + `<form class="card" id="sf"><b>Sertifikat & Pet</b><label>Nama sekolah</label><input name="schoolName" value="${esc(s.schoolName)}"><label>Nama guru (tanda tangan sertifikat)</label><input name="teacherName" value="${esc(s.teacherName)}">
+  <label>Lama pet tidur (menit)</label><input name="sleepMinutes" type="number" min="1" value="${esc(s.sleepMinutes)}"><label>Pet tidur otomatis setelah diberi … kali</label><input name="givesBeforeSleep" type="number" min="1" value="${esc(s.givesBeforeSleep)}">
+  <button class="btn block" style="margin-top:12px">Simpan</button></form>
+  <form class="card" id="pf"><b>Ganti Password Guru</b><label>Password lama</label><input name="o" type="password" required><label>Password baru (min. 6)</label><input name="n" type="password" required minlength="6"><button class="btn b block" style="margin-top:12px">Ganti Password</button></form>
+  <div class="card"><b>Koneksi</b><p>${demo() ? '🧪 <b>Mode Demo</b> – data hanya di perangkat ini. Isi <code>API_URL</code> di index.html agar terhubung ke Google Sheets.' : '✅ Terhubung ke Google Sheets (Apps Script).'}</p>${demo() ? B('danger sm', 'resetDemo', 'Reset data demo') : ''}</div>`;
+}, after: () => {
+  $('#sf').onsubmit = async e => { e.preventDefault(); const f = e.target; try { await api('adm_settings_save', { settings: { schoolName: f.elements.schoolName.value, teacherName: f.elements.teacherName.value, sleepMinutes: f.elements.sleepMinutes.value, givesBeforeSleep: f.elements.givesBeforeSleep.value } }); toast('Tersimpan ✅'); } catch (er) { toast(er.message); } };
+  $('#pf').onsubmit = async e => { e.preventDefault(); const f = e.target; try { await api('adm_passwd', { oldPass: f.elements.o.value, newPass: f.elements.n.value }); toast('Password diganti ✅'); f.reset(); } catch (er) { toast(er.message); } };
+} };
+ACT.resetDemo = () => confirmBox('Reset semua data demo?', async () => { Mock.reset(); toast('Data demo direset'); goA('settings'); });
+
+/* ================================================================
+   GLOBAL CLICK ROUTER + START
+================================================================ */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t) return;
+  const fn = ACT[t.dataset.a]; if (!fn) return;
+  e.preventDefault(); fn(t.dataset, t, e);
+});
+boot();
+</script>
+</body>
+</html>
