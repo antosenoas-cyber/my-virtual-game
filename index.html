@@ -222,6 +222,44 @@ const B = (cls, a, label, d = {}) => `<button type="button" class="btn ${cls}" d
 const app = $('#app');
 const ACT = {};
 
+/* ---------- SOUND EFFECT (disintesis dengan WebAudio, tanpa file) ---------- */
+const SFX = (() => {
+  let ctx = null, on = LS.get('mvp_sound', true);
+  const ac = () => {
+    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  };
+  const tone = (x, f, t, d, type, v, f2) => {
+    const o = x.createOscillator(), g = x.createGain(), t0 = x.currentTime + t;
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v || .15, t0 + .02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g); g.connect(x.destination); o.start(t0); o.stop(t0 + d + .05);
+  };
+  const seq = (x, notes, step, type, v, len) => notes.forEach((f, i) => tone(x, f, i * step, len || step * 1.4, type, v));
+  const lib = {
+    click: x => tone(x, 660, 0, .05, 'triangle', .05),
+    tap: x => { tone(x, 520, 0, .13, 'sine', .18, 880); tone(x, 880, .11, .16, 'sine', .15, 560); },
+    snore: x => tone(x, 120, 0, .6, 'sine', .08, 85),
+    give: x => seq(x, [523, 659, 784, 1047], .09, 'triangle', .16),
+    coin: x => { tone(x, 988, 0, .08, 'square', .06); tone(x, 1319, .08, .28, 'square', .06); },
+    nope: x => tone(x, 220, 0, .22, 'sawtooth', .06, 150),
+    right: x => { tone(x, 659, 0, .1, 'triangle', .16); tone(x, 988, .1, .22, 'triangle', .16); },
+    wrong: x => tone(x, 240, 0, .28, 'sawtooth', .06, 140),
+    sleep: x => seq(x, [523, 440, 392, 330], .28, 'sine', .1, .5),
+    wake: x => seq(x, [392, 523, 659], .14, 'triangle', .14),
+    win: x => seq(x, [523, 523, 523, 659, 784, 1047, 784, 1047], .13, 'triangle', .17),
+    end: x => seq(x, [784, 659, 523], .18, 'square', .06, .25)
+  };
+  return {
+    play(n) { if (!on) return; const x = ac(); if (!x) return; try { lib[n](x); } catch (e) {} },
+    unlock() { const x = ac(); if (x) { try { const b = x.createBuffer(1, 1, 22050), n = x.createBufferSource(); n.buffer = b; n.connect(x.destination); n.start(0); } catch (e) {} } },
+    toggle() { on = !on; LS.set('mvp_sound', on); if (on) this.play('coin'); return on; },
+    get on() { return on; }
+  };
+})();
+
 (function floaty() {
   const f = $('#floaty'), em = ['💖', '🐾', '⭐', '💛', '🐾', '💙'];
   for (let i = 0; i < 14; i++) {
@@ -438,7 +476,7 @@ function renderLogin() {
   <label>${pl ? 'NISN' : 'Password'}</label><input name="p" type="password" required ${pl ? 'inputmode="numeric"' : ''} autocomplete="current-password">
   <button class="btn block" style="margin-top:14px">Masuk 🐾</button><p class="err" id="lerr"></p></form>
   ${demo() ? `<p class="demo">🧪 <b>Mode Demo</b> – data hanya di perangkat ini.<br>Siswa: <b>Budi</b> / <b>1234567890</b> · Guru: <b>admin</b> / <b>admin123</b></p>` : ''}
-  <button class="link" type="button" data-a="apiCfg">⚙️ Pengaturan koneksi</button></div>`;
+  <button class="link" type="button" data-a="apiCfg">⚙️ Pengaturan koneksi</button><p><small>v1.1 · 🔊 suara</small></p></div>`;
   $('#lf').onsubmit = async e => {
     e.preventDefault(); const f = e.target, btn = f.querySelector('button'); btn.disabled = true; $('#lerr').textContent = '';
     try { await doLogin(loginRole, f.elements.u.value.trim(), f.elements.p.value.trim()); } catch (er) { $('#lerr').textContent = er.message; btn.disabled = false; }
@@ -576,7 +614,7 @@ function scene(inner, bubble) {
 function renderStudent() {
   const tabs = [['home', '🏠', 'Home'], ['adopt', '🐾', 'Adopsi'], ['pets', '🐶', 'My Pets'], ['shop', '🛒', 'Shop'], ['games', '🎮', 'Game'], ['me', '👤', 'Profil']];
   const cur = view === 'play' ? 'games' : view;
-  app.innerHTML = `<div class="sh"><header class="top"><div class="chip star">⭐ <b id="starN">${stars()}</b></div><div class="chip" id="syncChip" data-a="syncNow" style="cursor:pointer"></div><div class="grow"></div><div class="hi">Hai, ${esc(P.user.nama.split(' ')[0])}! 👋</div></header>
+  app.innerHTML = `<div class="sh"><header class="top"><div class="chip star">⭐ <b id="starN">${stars()}</b></div><div class="chip" id="syncChip" data-a="syncNow" style="cursor:pointer"></div><button type="button" class="chip" id="muteBtn" data-a="mute" style="border:0;cursor:pointer" aria-label="Suara">${SFX.on ? '🔊' : '🔇'}</button><div class="grow"></div><div class="hi">Hai, ${esc(P.user.nama.split(' ')[0])}! 👋</div></header>
   <main class="main" id="main"></main><nav class="nav">${tabs.map(t => `<button type="button" class="${cur === t[0] ? 'on' : ''}" data-a="nav" data-v="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('')}</nav></div>`;
   renderMain();
 }
@@ -641,7 +679,7 @@ views.me = () => {
   return `<div class="card center"><div class="big">🧒</div><h2>${esc(P.user.nama)}</h2><p>Kelas ${esc(P.user.kelas || '-')} · NISN ${esc(P.user.nisn)}</p><span class="chip star">⭐ ${stars()}</span></div>
   <div class="card"><b>🏅 Sertifikat MVP</b>${done.length ? done.map(m => `<div class="row" style="margin-top:8px"><span class="grow">${esc(m.nama)} (${esc(petOf(m).nama)})</span>${B('sm y', 'cert', 'Buka', { id: m.id })}</div>`).join('') : '<p><small>Buat pet sampai dewasa untuk mendapatkan sertifikat “Master of Virtual Pet”.</small></p>'}</div>
   <div class="card"><b>☁️ Data</b><p><small>Data tersimpan otomatis ke Google Sheets saat kamu menutup aplikasi.</small></p>${B('b block', 'syncNow', '🔄 Simpan sekarang')}</div>
-  ${B('ghost block', 'logout', 'Keluar')}`;
+  ${B('b block', 'mute', SFX.on ? '🔊 Suara: Nyala' : '🔇 Suara: Mati')}<div style="height:8px"></div>${B('ghost block', 'logout', 'Keluar')}`;
 };
 
 /* --- student actions --- */
@@ -651,9 +689,10 @@ ACT.closeModal = () => closeModal();
 ACT.nav = d => { if (G) { stopTimers(); G = null; } view = d.v; renderStudent(); window.scrollTo(0, 0); };
 ACT.shopTab = d => { shopTab = d.v; renderMain(); };
 ACT.bag = () => { shopTab = 'tas'; view = 'shop'; renderStudent(); };
+ACT.mute = () => { const m = $('#muteBtn'); const on = SFX.toggle(); if (m) m.textContent = on ? '🔊' : '🔇'; toast(on ? 'Suara dinyalakan 🔊' : 'Suara dimatikan 🔇'); if (view === 'me') renderMain(); };
 ACT.syncNow = () => { syncNow(); toast('Menyimpan…'); };
 ACT.logout = () => logout();
-ACT.collect = () => { const n = P.pend; if (n > 0) { P.pend = 0; addStars(n); toast('+' + n + ' ⭐ terkumpul!'); renderStudent(); } };
+ACT.collect = () => { const n = P.pend; if (n > 0) { P.pend = 0; SFX.play('coin'); addStars(n); toast('+' + n + ' ⭐ terkumpul!'); renderStudent(); } };
 
 ACT.tapPet = () => {
   const my = homePet(); if (!my) return;
@@ -662,6 +701,7 @@ ACT.tapPet = () => {
     const ok = P.cat.wantCats.filter(w => P.cat.needs.some(n => n.wantCatId === w.id));
     if (ok.length) { my.wantCatId = ok[rnd(0, ok.length - 1)].id; touchPets(); }
   }
+  SFX.play(sl ? 'snore' : 'tap');
   renderMain();
   const el = $('#petEl'); if (el) el.classList.add('wig');
   burst(sl ? ['💤'] : ['💖', '💕', '🐾']);
@@ -682,32 +722,33 @@ ACT.giveItem = d => {
   if (!my || !n || qty(n.id) < 1 || my.wantCatId !== n.wantCatId) return;
   addInv(n.id, -1); my.wantCatId = ''; my.gives = (my.gives || 0) + 1;
   const evo = applyExp(my, Number(n.exp) || 5);
-  touchPets(); renderMain(); burst([n.emoji || '💖', '💖', '✨']);
+  SFX.play('give'); touchPets(); renderMain(); burst([n.emoji || '💖', '💖', '✨']);
   if (evo) return setTimeout(() => celebrate(my), 500);
   if (my.gives >= settingsP().givesBeforeSleep) { sleepPet(my, true); }
   else toast(my.nama + ' senang! +' + (n.exp || 5) + ' EXP 💖');
 };
 function sleepPet(my, auto) {
-  my.sleepUntil = now() + settingsP().sleepMinutes * 60000; my.gives = 0; touchPets(); renderMain();
+  SFX.play('sleep'); my.sleepUntil = now() + settingsP().sleepMinutes * 60000; my.gives = 0; touchPets(); renderMain();
   toast(auto ? my.nama + ' mengantuk dan tidur 😴' : my.nama + ' tidur dulu ya 😴');
 }
 ACT.sleepNow = () => { const my = homePet(); if (!my) return; if (my.sleepUntil > now()) return toast('Sudah tidur 💤'); sleepPet(my, false); };
 function celebrate(my) {
   const cp = petOf(my), adult = my.stage === 3;
   modal(adult ? '🎉 Pet-mu Dewasa!' : '✨ Evolusi!', `<div class="center"><div>${petArt(cp, my.stage, false)}</div><h3>${esc(my.nama)} ${adult ? 'sudah dewasa!' : 'tumbuh menjadi ' + STAGE[my.stage - 1] + '!'}</h3><p>“Thank you for being a good Master of Pet” 💖</p>${adult ? B('y block', 'cert', '🏅 Ambil Sertifikat MVP', { id: my.id }) : ''}</div>`, { noFoot: true });
-  confetti();
+  confetti(); SFX.play('win');
 }
 ACT.adoptAsk = d => {
   const x = P.cat.pets.find(p => p.id === d.id); if (!x || P.pets.find(p => !p.doneAt)) return;
   modal('Adopsi ' + esc(x.nama), `<div class="center">${petArt(x, 1, false)}</div><label>Beri nama pet-mu</label><input name="nama" required maxlength="20" value="${esc(x.spesies)}">`, {
     ok: 'Adopsi 💖', onOk: async v => {
       const my = { id: uid('m'), petId: x.id, nama: String(v.nama).trim() || x.spesies, exp: 0, stage: 1, wantCatId: '', sleepUntil: 0, gives: 0, adoptedAt: now(), doneAt: 0, active: 1 };
-      P.pets.push(my); touchPets(); view = 'home'; renderStudent(); confetti(); toast('Selamat! ' + my.nama + ' kini milikmu 🎉');
+      P.pets.push(my); touchPets(); view = 'home'; renderStudent(); confetti(); SFX.play('win'); toast('Selamat! ' + my.nama + ' kini milikmu 🎉');
     } });
 };
 ACT.buy = d => {
   const n = needOf(d.id); if (!n) return;
-  if (stars() < n.harga) return toast('Bintang belum cukup ⭐ Kumpulkan lewat mini game!');
+  if (stars() < n.harga) { SFX.play('nope'); return toast('Bintang belum cukup ⭐ Kumpulkan lewat mini game!'); }
+  SFX.play('coin');
   addStars(-n.harga, { kind: 'beli', text: 'Beli ' + n.nama }); addInv(n.id, 1); renderMain(); toast('Dibeli: ' + n.nama + ' ' + (n.emoji || '') + ' (masuk Tas)');
 };
 
@@ -722,7 +763,7 @@ ACT.cert = d => {
   ${petArt(cp, 3, false)}<div><span class="say">“Thank you for being a good Master of Pet” 💖<br><small>— ${esc(my.nama)}</small></span></div>
   <div class="sig"><div>${esc(tgl)}<br><small>Tanggal</small></div><div>${esc(s.teacherName || 'Guru')}<br><small>${esc(s.schoolName || '')}</small></div></div></div>
   <div class="certbtn">${B('y', 'printCert', '🖨️ Cetak / Simpan PDF')}${B('ghost', 'closeCert', 'Tutup')}</div></div>`;
-  document.body.appendChild(o); confetti();
+  document.body.appendChild(o); confetti(); SFX.play('win');
 };
 ACT.closeCert = () => { const c = $('#certov'); if (c) c.remove(); };
 ACT.printCert = () => window.print();
@@ -768,7 +809,7 @@ function gameTick() {
 }
 function endGame() {
   if (!G || G.finished) return;
-  clearInterval(G.iv); G.finished = true;
+  clearInterval(G.iv); G.finished = true; SFX.play('end');
   P.cur.logs.push({ ts: now(), kind: 'game', gameId: G.g.id, judul: G.g.judul, benar: G.benar, bintang: G.stars }); saveLocal(); schedSync();
   renderMain();
 }
@@ -776,6 +817,7 @@ ACT.ans = d => {
   if (!G || G.finished || G.locked) return;
   G.locked = true;
   const ok = norm(d.v) === norm(G.cur.a);
+  SFX.play(ok ? 'right' : 'wrong');
   if (ok) { G.benar++; G.stars += Number(G.g.bintangPerSoal) || 1; P.pend += Number(G.g.bintangPerSoal) || 1; saveLocal(); } else G.salah++;
   document.querySelectorAll('.ch').forEach(b => { if (norm(b.dataset.v) === norm(G.cur.a)) b.classList.add('ok'); else if (b.dataset.v === d.v) b.classList.add('bad'); });
   if (!G.cur.choices) toast(ok ? '✅ Benar!' : '❌ Jawaban: ' + G.cur.a, 900);
@@ -791,7 +833,7 @@ setInterval(() => {
   const my = homePet(); if (!my) return;
   const sl = my.sleepUntil > now(), el = $('#sleepInfo');
   if (sl && el) el.textContent = '💤 Tidur ' + mmss(my.sleepUntil - now());
-  if (P.wasSleep && !sl) { P.wasSleep = false; toast(my.nama + ' sudah bangun! 🌞'); renderMain(); }
+  if (P.wasSleep && !sl) { P.wasSleep = false; SFX.play('wake'); toast(my.nama + ' sudah bangun! 🌞'); renderMain(); }
   P.wasSleep = sl;
 }, 1000);
 
@@ -999,9 +1041,11 @@ ACT.resetDemo = () => confirmBox('Reset semua data demo?', async () => { Mock.re
 /* ================================================================
    GLOBAL CLICK ROUTER + START
 ================================================================ */
+['touchstart', 'pointerdown', 'click'].forEach(ev => document.addEventListener(ev, () => SFX.unlock(), { once: true, passive: true }));
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-a]'); if (!t) return;
   const fn = ACT[t.dataset.a]; if (!fn) return;
+  if ((t.classList.contains('btn') || t.closest('.nav')) && !['ans', 'tapPet'].includes(t.dataset.a)) SFX.play('click');
   e.preventDefault(); fn(t.dataset, t, e);
 });
 boot();
